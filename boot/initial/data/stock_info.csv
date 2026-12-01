@@ -1,0 +1,2 @@
+StockCode,AssessmentYear,ContactPerson,StockCategory,ModelType,ModelName,Purpose,CatchesLandingsUnits,RecruitmentUnits,StockSizeUnits,ConfidenceIntervalDefinition
+her.27.1-24a514a,2026,assessor@example.org,1,A,SAM,Advice,t,NE6,t,95%

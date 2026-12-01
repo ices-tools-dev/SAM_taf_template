@@ -1,6 +1,6 @@
-# YEAR_STOCK_assessment
+# 2026_her.27.1-24a514a_assessment
 
-YEAR - STOCK DESCRIPTION - EXPERT GROUP (ADVICE GROUP)
+2026 - Herring (Clupea harengus) in subareas 1, 2, 5 and divisions 4.a and 14.a, Norwegian spring-spawning herring (the Northeast Atlantic and Arctic Ocean) - WGWIDE (ADGWIDE)
 
 TAF template version: TEMPLATE_VERSION
 
@@ -37,9 +37,15 @@ This is a Stock Assessment Model (SAM) assessment using the TAF (Transparent Ass
 ── 📄 output.R
     ── 📄 output_assessment_SAM.R  -> diagnostic tables and plots
     ── 📄 output_forecast_SAM.R    -> forecast input and output tables
+    ── 📄 output_FLStock_SAM.R     -> FLStock objects from the SAM fit
+    ── 📄 output_SAG_SAM.R         -> SAG upload file
+    ── 📄 output_ASD_SAM.R         -> ASD upload file (catch scenarios)
+    ── 📄 output_qc.R              -> DATSU checks of the upload files
+    ── 📄 output_change_in_advice_SAM.R -> tables comparing with last year
 ── 📄 report.R
     ── 📄 report_assessment_SAM.R  -> plots and tables for the report
     ── 📄 report_forecast_SAM.R    -> forecast plots, rounded catch options
+    ── 📄 report_change_in_advice_SAM.R -> change in advice plots
 ── 📄 test.R          (not part of the standard TAF structure)
     -> Check that a new run reproduces the committed results
 ── 📄 publish.R       (not part of the standard TAF structure)
@@ -62,9 +68,15 @@ All folders below are made by the scripts:
 ── 📁 output/
     ── 📁 assessment/ -> diagnostic tables and plots
     ── 📁 forecast/   -> forecast input and output tables
+    ── 📁 FLStock/    -> FLStock objects
+    ── 📁 sag/        -> SAG upload file
+    ── 📁 asd/        -> ASD upload file
+    ── 📁 qc/         -> DATSU checks of the upload files
+    ── 📁 change_in_advice/ -> tables comparing with last year
 ── 📁 report/
     ── 📁 assessment/ -> plots and tables for the expert group report
     ── 📁 forecast/   -> forecast plots and rounded catch options
+    ── 📁 change_in_advice/ -> change in advice plots
 ── 📁 publish/        -> presentations for the expert group
 ```
 
@@ -82,6 +94,8 @@ R scripts that are not steps of the TAF workflow, such as scripts with functions
 ── 📄 utilities_DD_model.R
     -> Stock-specific model used to predict maturity for the latest and
        the forecast years
+── 📄 utilities_get_advice_change_tables_SAM.R
+    -> Tables for the change in advice plots
 ── 📄 utilities_SAM_forecast_from_GIT.R
     -> Copy of the SAM forecast function from
        https://github.com/fishfollower/SAM. Do not change it, except to
@@ -191,7 +205,7 @@ This assessment adds the following to the template:
 - **Fixed order of the survey fleets**: the order is set in `data_SAM.R` and is assumed, not derived, in `model_assessment_SAM.R` (the configuration), `output_assessment_SAM.R` and `report_assessment_SAM.R` (the fleet names). If a fleet is added, removed or reordered, update all four scripts together.
 - **Reproducibility check** (`test.R`): the folders `data/`, `model/`, `output/` and `report/` are compared with copies named `*_reference`. Files that cannot be reproduced exactly can be skipped with `ignore_files` in `test.R`.
 - **Presentations** (`publish.R`, `boot/quarto/`): the assessment and forecast presentations are made with Quarto, which needs a LaTeX installation (for example TinyTeX).
-- **GitHub Actions** (`.github/workflows/qc.yml`): started by hand (Actions → Run workflow). It uses the ICES workflow `ices-tools-prod/taf-qc-validator`, which first runs the TAF QC checks (repository structure, `DATA.bib`, `SOFTWARE.bib`) and then runs the TAF pipeline (`taf.boot()` and `data.R`, `model.R`, `output.R`, `report.R`) in a Docker image. The results are pushed to the branch `taf-docker-results`. `test.R` and `publish.R` are not run by this workflow.
+- **GitHub Actions** (`.github/workflows/qc-and-taf.yml`): started by hand (Actions → Run workflow). It uses the ICES workflow `ices-tools-prod/taf-qc-validator`, which first runs the TAF QC checks (repository structure, `DATA.bib`, `SOFTWARE.bib`) and then runs the TAF pipeline (`taf.boot()` and `data.R`, `model.R`, `output.R`, `report.R`) in a Docker image. The results are pushed to the branch `taf-docker-results`. `test.R` and `publish.R` are not run by this workflow.
 
 ## License
 

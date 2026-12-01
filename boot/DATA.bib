@@ -16,3 +16,21 @@
   source      = {folder},
   description = {WGWIDE2025.Rda: last year's fit; forecast_2025.Rda: last year's forecast; fit_official_benchmark.Rda: benchmark fit; forecast_2024.Rda: forecast from 2024 (not used)},
 }
+
+@Misc{stock_info.csv,
+  originator  = {WGWIDE},
+  year        = {2026},
+  title       = {Stock information for the SAG and ASD upload files: stock code, assessment year, contact, category, model, units},
+  access      = {Public},
+  source      = {file},
+  description = {The contact is a placeholder. Recruitment in millions (NE6); stock size and catches are written in tonnes},
+}
+
+@Misc{reference_points.csv,
+  originator  = {WGWIDE},
+  year        = {2026},
+  title       = {Reference points (Fmsy, Fpa, Flim, Blim, Bpa, MSYBtrigger, Fmp), biomass in thousand tonnes as in the model},
+  access      = {Public},
+  source      = {file},
+  description = {Same values as in model_forecast_SAM.R, where Fpa = Fmsy and Bpa = MSY Btrigger. Used by output_SAG_SAM.R},
+}
