@@ -4,8 +4,6 @@ YEAR - STOCK DESCRIPTION - EXPERT GROUP (ADVICE GROUP)
 
 TAF template version: TEMPLATE_VERSION
 
-> Made from the TAF template for a SAM assessment (<https://github.com/ices-tools-dev/SAM_taf_template>). Replace YEAR, STOCK (the ICES stock code, e.g. ple.27.7d), STOCK DESCRIPTION, EXPERT GROUP (ADVICE GROUP) and TEMPLATE_VERSION above with the stock's own information and the version of the template it was made from.
-
 This is a Stock Assessment Model (SAM) assessment using the TAF (Transparent Assessment Framework), which makes the assessment transparent and reproducible: everything from the input data to the report tables is made by the scripts in this repository.
 
 ## Project structure
