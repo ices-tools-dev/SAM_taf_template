@@ -18,7 +18,10 @@ check_dirs       <- c("data", "model", "output", "report")
 
 # Files to skip entirely (path relative to the repository, e.g. "output/forecast/...")
 ignore_files <- c(
-  "output/forecast/tab4.8.2.1b_alternative.txt"
+  "output/forecast/tab4.8.2.1b_alternative.txt",
+  # The DATSU checks are downloaded at each run, so the result can change
+  "output/qc/datsu_checks.csv",
+  "output/qc/datsu_failures.csv"
 )
 
 all_failures <- list()

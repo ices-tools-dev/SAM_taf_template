@@ -51,7 +51,8 @@ This is a Stock Assessment Model (SAM) assessment using the TAF (Transparent Ass
 ── 📄 publish.R       (not part of the standard TAF structure)
     -> Make the assessment and forecast presentations in publish/
 ── 📁 .github/workflows/
-    -> Run the ICES QC checks and the TAF pipeline on GitHub (started by hand)
+    -> qc.yml: ICES QC checks and the TAF pipeline (started by hand)
+    -> test-and-publish.yml: TAF pipeline, test.R and publish.R (on push)
 ```
 
 Each step (`data.R`, `model.R`, `output.R`, `report.R`) runs the scripts listed under it, one task each. A script that a stock does not need can be removed, together with its `source()` line in the step.
@@ -206,6 +207,7 @@ This assessment adds the following to the template:
 - **Reproducibility check** (`test.R`): the folders `data/`, `model/`, `output/` and `report/` are compared with copies named `*_reference`. Files that cannot be reproduced exactly can be skipped with `ignore_files` in `test.R`.
 - **Presentations** (`publish.R`, `boot/quarto/`): the assessment and forecast presentations are made with Quarto, which needs a LaTeX installation (for example TinyTeX).
 - **GitHub Actions** (`.github/workflows/qc.yml`): started by hand (Actions → Run workflow). It uses the ICES workflow `ices-tools-prod/taf-qc-validator`, which first runs the TAF QC checks (repository structure, `DATA.bib`, `SOFTWARE.bib`) and then runs the TAF pipeline (`taf.boot()` and `data.R`, `model.R`, `output.R`, `report.R`) in a Docker image. The results are pushed to the branch `taf-docker-results`. `test.R` and `publish.R` are not run by this workflow.
+- **Test and publish** (`.github/workflows/test-and-publish.yml`): runs on every push to the branch (changes to `.md` files only are skipped). It runs the TAF pipeline, `test.R` and `publish.R`, and uploads `data/`, `model/`, `output/`, `report/` and `publish/` as an artifact of the run (Actions → the run → Artifacts). It pushes nothing, so it does not interfere with the ICES workflow. `publish.R` also runs when `test.R` fails, so the presentations can still be checked.
 
 ## License
 

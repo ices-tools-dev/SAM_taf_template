@@ -26,7 +26,7 @@ rm(list=ls())
 library(icesTAF)
 library(ggplot2)
 library('stockassessment')
-library(quarto)
+taf.library(corrplot)  # used by plot_fig_4_8_1_3() in utilities_forecast.R
 library(ggplotify)   
 library(patchwork)  
 library(ggrepel)

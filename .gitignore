@@ -150,4 +150,5 @@ forecast/tables/._4.8.1.1a.txt
 forecast/tables/._tab4.8.2.1b_alternative.txt
 forecast/tables/._4.8.1.1a.txt
 forecast/tables/._4.8.1.1a.txt
-/data
+output/**/*.Rdata
+output/**/*.RData
