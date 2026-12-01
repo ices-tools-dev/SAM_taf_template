@@ -205,7 +205,7 @@ This assessment adds the following to the template:
 - **Fixed order of the survey fleets**: the order is set in `data_SAM.R` and is assumed, not derived, in `model_assessment_SAM.R` (the configuration), `output_assessment_SAM.R` and `report_assessment_SAM.R` (the fleet names). If a fleet is added, removed or reordered, update all four scripts together.
 - **Reproducibility check** (`test.R`): the folders `data/`, `model/`, `output/` and `report/` are compared with copies named `*_reference`. Files that cannot be reproduced exactly can be skipped with `ignore_files` in `test.R`.
 - **Presentations** (`publish.R`, `boot/quarto/`): the assessment and forecast presentations are made with Quarto, which needs a LaTeX installation (for example TinyTeX).
-- **GitHub Actions** (`.github/workflows/qc-and-taf.yml`): started by hand (Actions → Run workflow). It uses the ICES workflow `ices-tools-prod/taf-qc-validator`, which first runs the TAF QC checks (repository structure, `DATA.bib`, `SOFTWARE.bib`) and then runs the TAF pipeline (`taf.boot()` and `data.R`, `model.R`, `output.R`, `report.R`) in a Docker image. The results are pushed to the branch `taf-docker-results`. `test.R` and `publish.R` are not run by this workflow.
+- **GitHub Actions** (`.github/workflows/qc.yml`): started by hand (Actions → Run workflow). It uses the ICES workflow `ices-tools-prod/taf-qc-validator`, which first runs the TAF QC checks (repository structure, `DATA.bib`, `SOFTWARE.bib`) and then runs the TAF pipeline (`taf.boot()` and `data.R`, `model.R`, `output.R`, `report.R`) in a Docker image. The results are pushed to the branch `taf-docker-results`. `test.R` and `publish.R` are not run by this workflow.
 
 ## License
 
