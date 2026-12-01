@@ -52,7 +52,7 @@ This is a Stock Assessment Model (SAM) assessment using the TAF (Transparent Ass
     -> Make the assessment and forecast presentations in publish/
 ── 📁 .github/workflows/
     -> qc.yml: ICES QC checks and the TAF pipeline (started by hand)
-    -> test-and-publish.yml: TAF pipeline, test.R and publish.R (on push)
+    -> test-and-publish.yml: TAF pipeline, test.R and publish.R ([run-tests] in the commit message)
 ```
 
 Each step (`data.R`, `model.R`, `output.R`, `report.R`) runs the scripts listed under it, one task each. A script that a stock does not need can be removed, together with its `source()` line in the step.
@@ -204,10 +204,10 @@ This assessment adds the following to the template:
 - **Own forecast** (`model_forecast_SAM.R`, `utilities_SAM_forecast_from_GIT.R`): the forecast uses a forecast function copied from the SAM repository rather than the one in the installed package. The settings and results that the output and report scripts need are saved in `model/forecast/forecast_settings.Rda`.
 - **Comparison with earlier years** (`boot/initial/data/previous_assessment/`): last year's fit and forecasts are loaded by the output, report and forecast scripts. Replace them with the new year's results when starting a new assessment year.
 - **Fixed order of the survey fleets**: the order is set in `data_SAM.R` and is assumed, not derived, in `model_assessment_SAM.R` (the configuration), `output_assessment_SAM.R` and `report_assessment_SAM.R` (the fleet names). If a fleet is added, removed or reordered, update all four scripts together.
-- **Reproducibility check** (`test.R`): the folders `data/`, `model/`, `output/` and `report/` are compared with copies named `*_reference`. Files that cannot be reproduced exactly can be skipped with `ignore_files` in `test.R`.
+- **Reproducibility check** (`test.R`): the folders `data/`, `model/`, `output/` and `report/` are compared with copies named `*_reference`. Files that cannot be reproduced exactly can be skipped with `ignore_files` in `test.R`. The result is saved in `output/qc/reproducibility.csv` and shown, together with the DATSU checks from `output_qc.R`, on the second slide of the assessment presentation.
 - **Presentations** (`publish.R`, `boot/quarto/`): the assessment and forecast presentations are made with Quarto, which needs a LaTeX installation (for example TinyTeX).
 - **GitHub Actions** (`.github/workflows/qc.yml`): started by hand (Actions → Run workflow). It uses the ICES workflow `ices-tools-prod/taf-qc-validator`, which first runs the TAF QC checks (repository structure, `DATA.bib`, `SOFTWARE.bib`) and then runs the TAF pipeline (`taf.boot()` and `data.R`, `model.R`, `output.R`, `report.R`) in a Docker image. The results are pushed to the branch `taf-docker-results`. `test.R` and `publish.R` are not run by this workflow.
-- **Test and publish** (`.github/workflows/test-and-publish.yml`): runs on every push to the branch (changes to `.md` files only are skipped). It runs the TAF pipeline, `test.R` and `publish.R`, and uploads `data/`, `model/`, `output/`, `report/` and `publish/` as an artifact of the run (Actions → the run → Artifacts). It pushes nothing, so it does not interfere with the ICES workflow. `publish.R` also runs when `test.R` fails, so the presentations can still be checked.
+- **Test and publish** (`.github/workflows/test-and-publish.yml`): runs on a push to the branch when the commit message contains `[run-tests]` (for example `git commit -m "Update the data [run-tests]"`), or by hand from Actions once the file is on `main`. It runs the TAF pipeline, `test.R` and `publish.R`, and uploads `data/`, `model/`, `output/`, `report/` and `publish/` as an artifact of the run (Actions → the run → Artifacts). It pushes nothing, so it does not interfere with the ICES workflow. `publish.R` also runs when `test.R` fails, so the presentations can still be checked.
 
 ## License
 

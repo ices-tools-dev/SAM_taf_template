@@ -8,22 +8,45 @@ engine: knitr
 ---
 
 ```{r reproducibility-slide, results='asis'}
-#See if test.R has been successful
-reproducible <- Sys.getenv("REPRODUCIBLE", unset = "true")
-repro_text <- if (reproducible == "true") "\\textcolor{green}{PASSED}" else "\\textcolor{red}{FAILED}"
+# Results of test.R and output_qc.R, read from output/qc/
+tex <- function(x) gsub("([_%&#$])", "\\\\\\1", x)  # escape for LaTeX
+coloured <- function(x) {
+  col <- if (grepl("^(PASSED|passed)", x)) "green" else
+    if (grepl("^(FAILED|[0-9]+ failed)", x)) "red" else "orange"
+  paste0("\\textcolor{", col, "}{", tex(x), "}")
+}
 
+repro_file <- "output/qc/reproducibility.csv"
+repro_text <- if (file.exists(repro_file)) {
+  repro <- read.csv(repro_file)
+  paste0(coloured(repro$result),
+         if (repro$failures > 0) paste0(" (", repro$failures, " files differ)"))
+} else {
+  coloured("NOT RUN")
+}
+
+datsu_file <- "output/qc/datsu_checks.csv"
+datsu_text <- if (file.exists(datsu_file)) {
+  datsu <- read.csv(datsu_file)
+  paste0("    - ", datsu$upload,
+         ifelse(is.na(datsu$record), "", paste0(" (", datsu$record, ")")),
+         ": ", vapply(datsu$status, coloured, ""), "\n")
+} else {
+  paste0("    - ", coloured("NOT RUN"), "\n")
+}
 
 repo_url <- tryCatch(system("git remote get-url origin", intern = TRUE)[1],error = function(e) "Unknown")
 author <- tryCatch(system("git log -1 --format=%an", intern = TRUE)[1],error = function(e) "Unknown")
 date <- tryCatch(system("git log -1 --format=%ci", intern = TRUE)[1],error = function(e) "Unknown")
 
-
-
-cat("## Reproducibility\n\n")
-cat(paste0("**GitHub:** \\url{", repo_url, "}\n\n"))
-cat(paste0("**Last Push:** ", date, "\n\n"))
-cat(paste0("**Latest committer:** ", author, "\n\n"))
-cat(paste0("**Reproducibility test:** ", repro_text, "\n"))
+cat("## Reproducibility and quality checks\n\n")
+cat(paste0("- **GitHub:** \\url{", repo_url, "}\n"))
+cat(paste0("- **Last Push:** ", date, "\n"))
+cat(paste0("- **Latest committer:** ", tex(author), "\n"))
+cat(paste0("- **Reproducibility test** (test.R): ", repro_text, "\n"))
+cat("- **DATSU checks of the upload files** (output\\_qc.R):\n")
+cat(datsu_text, sep = "")
+cat("\n")
 ```
 
 ## Assessment infrastructure

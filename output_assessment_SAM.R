@@ -869,26 +869,6 @@ ggsave("output/assessment/fig_LO.png", plot_LO, width = 12, height = 8, dpi = 60
 
 
 
-#------------------------------------------------------------------------------#
-#Leave-out-last-year: same idea as fig_LO.png above, but each run only drops
-#the most recent year of ONE fleet (LO_lastyear, from model.R) instead of
-#the whole fleet - shows how much a single new data point per fleet moves
-#the terminal-year estimates.
-#
-#LO_lastyear's names are model.R's raw fleetNames ('IESNS','recBar','Bar',...),
-#unlike LO_fit above (which leaveout() already prefixes with 'w.o. ', then
-#gets BESS/IESNS-bar renamed). plot.LO() assigns colours by alphabetical
-#case order, so mismatched naming here would give the same fleet a different
-#colour than in fig_LO.png/fig_SSB_LR.png/etc. Apply the same convention so
-#case labels and colours line up across every leave-out figure.
-#------------------------------------------------------------------------------#
-names(LO_lastyear)[-1] <- paste0('w.o. ',names(LO_lastyear)[-1])
-names(LO_lastyear)[names(LO_lastyear)=='w.o. recBar']<-'BESS'
-names(LO_lastyear)[names(LO_lastyear)=='w.o. Bar']<-'IESNS, bar'
-plot_LO_lastyear<-gridExtra::grid.arrange(plot.LO(LO_lastyear,what = 'SSB')+theme(legend.position = "none"),
-                                          plot.LO(LO_lastyear,what = 'R'),ncol=1)
-
-ggsave("output/assessment/fig_LO_lastyear.png", plot_LO_lastyear, width = 12, height = 8, dpi = 600)
 
 
 

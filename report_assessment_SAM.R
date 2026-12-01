@@ -55,8 +55,6 @@ library(reshape2)
 #fit     = this year's fit, loaded via model/assessment/fit.Rda (overwrites the `fit`
 #          used above for WGWIDE2025.Rda, so order of these two loads matters)
 #diag.Rda supplies fit_pro, res_fit, ret, LO_fit used further down
-#(ret2, the alternative-RFID-peel retro from model.R, is loaded here too
-#but is not actually plotted/used anywhere in this script - see Fig.4.5.1.9)
 #------------------------------------------------------------------------------#
 load(taf.data.path('previous_assessment', 'WGWIDE2025.Rda'))
 fit_old <- fit
@@ -609,9 +607,7 @@ file.copy('output/assessment/fig_processError.png','report/assessment/Fig.4.5.1.
 #------------------------------------------------------------------------------#
 #Fig.4.5.1.9.
 #Retrospective (Mohn's rho-style) plot of SSB/FbarW/R over the 5 peels in
-#`ret`. Uses `ret` (RFID peeled back 1 extra year) only - `ret2` (RFID
-#peeled back 2 extra years, computed in model.R) is not used anywhere in
-#the report/output scripts.
+#`ret`.
 #------------------------------------------------------------------------------#
 plot_retro <- gridExtra::grid.arrange(plot.retro(ret,what = 'SSB')+theme(legend.position = "none"),
                                       plot.retro(ret,what = 'FbarW')+theme(legend.position = "none"),

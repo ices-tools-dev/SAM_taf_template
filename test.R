@@ -21,7 +21,9 @@ ignore_files <- c(
   "output/forecast/tab4.8.2.1b_alternative.txt",
   # The DATSU checks are downloaded at each run, so the result can change
   "output/qc/datsu_checks.csv",
-  "output/qc/datsu_failures.csv"
+  "output/qc/datsu_failures.csv",
+  # Written by this script
+  "output/qc/reproducibility.csv"
 )
 
 all_failures <- list()
@@ -75,6 +77,17 @@ for (d in check_dirs) {
 
 # Flatten failures list
 failures_flat <- unlist(all_failures)
+
+# Save the result for the presentation (publish.R), which runs also when this
+# check fails
+n_checked <- sum(dir.exists(paste0(check_dirs, reference_suffix)))
+dir.create("output/qc", recursive = TRUE, showWarnings = FALSE)
+write.csv(data.frame(
+  result = if (n_checked == 0) "NOT RUN" else
+    if (length(failures_flat) == 0) "PASSED" else "FAILED",
+  failures = length(failures_flat),
+  date = format(Sys.time(), "%Y-%m-%d %H:%M %Z")
+), "output/qc/reproducibility.csv", row.names = FALSE)
 
 # Final report — crash here so all failures are shown before stopping
 cat("\n========================================\n")

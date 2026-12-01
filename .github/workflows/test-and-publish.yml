@@ -5,11 +5,14 @@ name: Test and publish
 # workflow (qc.yml) and does not push anything: the results are uploaded as
 # artifacts of the run.
 
+# Runs on a push only when the commit message contains [run-tests], for
+# example: git commit -m "Update the data [run-tests]". It can also be started
+# by hand (Actions -> Run workflow), once this file is on main.
 on:
   push:
     branches: ["test_herring"]
     paths-ignore: ["**.md"]
-  workflow_dispatch: # appears in Actions only when this file is on main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,6 +24,7 @@ concurrency:
 
 jobs:
   test-and-publish:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[run-tests]') }}
     runs-on: ubuntu-latest
 
     steps:
