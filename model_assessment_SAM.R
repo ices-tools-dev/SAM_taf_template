@@ -22,7 +22,7 @@ mkdir("model/assessment")
 # Load data
 # ====================================================================
 
-data <- readRDS("data/data.stock.rds") # ouput from stockassessment::setup.sam.data()
+data <- readRDS("data/data.stock.rds") # output from stockassessment::setup.sam.data()
 cfg_path <- taf.data.path("sam_config", "model.cfg") # path to the cfg file
 
 # ====================================================================
