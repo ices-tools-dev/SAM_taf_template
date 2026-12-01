@@ -14,18 +14,26 @@ mkdir("report/assessment")
 
 # load fit
 load("model/assessment/fit.rds", verbose = TRUE)
-
+fit <- readRDS ("model/assessment/fit.rds")
 # load retro
 load("model/assessment/retro_fit.rds", verbose = TRUE)
+RETRO <- readRDS ("model/assessment/retro_fit.rds")
 
 # leave one out runs
 load("model/assessment/leaveoneout.RData")
+LO <- readRDS ("model/assessment/leaveoneout.rds")
 
 # load residuals
 load("model/assessment/residuals.RData")
+RES <-  readRDS ("model/assessment/residuals.rds")
+
+# load process residuals                                                                
+load("model/assessment/processresiduals.RData")
+RESP <-  readRDS ("model/assessment/processresiduals.rds")                      # was missing
+
 
 #load data
-load("model/assessment/data.RData")
+load("model/assessment/data.RData")                                             # not needed
 
 #define colours
 colours<- palette.colors(palette="Okabe_Ito")
@@ -142,15 +150,15 @@ dev.off()
 
 # plot recruits/SSB
 
-ssb<-summary(fit)[,"SSB"]
-rec<-ntable(fit)[,"0"]
+ssb<-summary(fit)[,"SSB"]                                                                            ### need adjustment for recruitment age not 0
+rec<-ntable(fit)[,"2"]
 taf.png("report/assessment/Rec_per_SSB.png")
 plot(fit$data$years,log(rec/ssb),type='b',xlab="Year",ylab="ln(Recruits/SSB) ",cex.lab=1.5)
 dev.off()
 
 
 # Selectivity of the Fishery
-taf.png("Fig_Fishselectivity")
+taf.png("report/assessment/Fig_Fishselectivity")
 sel <- t(faytable(fit)/fbartable(fit)[,1])
 sel[is.na(sel)]<-0
 op <- par(mfrow=c(3,3), mai=c(0.4,0.4,0.3,0.3), oma=c(3,3,0,0))
@@ -168,7 +176,7 @@ mtext("F/Fbar", 2, outer=T, line=1)
 dev.off()
 
 
-taf.png("Fig_partial_F")
+taf.png("report/assessment/Fig_partial_F")
 F<-faytable(fit)
 matplot(rownames(F),F,lty=1:ncol(F),col=colours[1:ncol(F)], type='l', xlab='Year', lwd=3)
 legend('topright', col=colours[1:ncol(F)], lty=1:ncol(F), legend=colnames(F), bty='n', lwd=3)

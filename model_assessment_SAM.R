@@ -23,12 +23,14 @@ mkdir("model/assessment")
 
 data <- readRDS("data/data.stock.rds") # ouput from stockassessment::setup.sam.data()
 #cfg_path <- "boot/data/sam_config/model.cfg" # path to the cfg file
-
+cfg_path <- "boot/data/configuration/Mac.conf.cfg"
 # ====================================================================
 # Model configuration
 # ====================================================================
 
-if(exists("cfg_path") && file.exists(cfg_path)) {
+
+
+if(exists("cfg_path") && file.exists(cfg_path)) {                                    ### add to create new folder in data
   cfg <- loadConf(data, cfg_path, patch = TRUE)
 } else {
   # create conf object
@@ -83,4 +85,44 @@ fit$opt$message # "relative convergence (4)"
 
 saveRDS(fit, file = "model/assessment/fit.rds")
 
-#saveRDS(RETRO,file="model/assessment/retro_fit.rds")
+
+
+R <- cbind(2025-0:4, 2026-0:4, 2026-0:4, 2024-0:4, 2026-0:4,2024-0:4)
+RETRO<-stockassessment::retro(fit, year=R)     
+
+saveRDS(RETRO,file="model/assessment/retro_fit.rds")
+
+
+LO<-leaveout(fit, fleet=c(2,3,4,5))
+
+saveRDS(LO,file="model/assessment/leaveoneout.rds")
+
+
+
+dat<-fit$data
+dis<-dat$fleetTypes[dat$aux[,"fleet"]]==5
+res<-TMB::oneStepPredict(fit$obj, observation.name="logobs", data.term.indicator="keep", discrete=FALSE, subset=which(!dis), parallel=TRUE)
+res2<-TMB::oneStepPredict(fit$obj, observation.name="logobs", data.term.indicator="keep", discrete=TRUE, conditional=which(!dis),
+                          subset=which(dis), method ="oneStepGeneric", range=c(0,Inf), parallel=TRUE)
+#
+totalres<-rep(NA,nrow(dat$aux))
+totalres[!dis]<-res$residual
+totalres[dis]<-res2$residual
+RES<-data.frame(dat$aux, residual=totalres)
+
+TAGRES<-RES[RES$fleet==6,]
+
+
+
+class(RES)<-"samres"
+class(TAGRES)<-"samres"
+attr(RES, "fleetNames")<-attr(fit$data, "fleetNames") [1:5]
+
+RESP<-procres(fit)
+ 
+
+saveRDS(RES,file="model/assessment/residuals.rds")
+saveRDS(TAGRES,file="model/assessment/tagresiduals.rds")
+saveRDS(RESP,file="model/assessment/processresiduals.rds")
+
+
