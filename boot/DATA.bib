@@ -1,45 +1,18 @@
 @Misc{sam_data,
-  originator  = {WGNSSK},
+  originator  = {WGWIDE},
   year        = {2026},
-  title       = {Example data: plaice in Division 7.d (ple.27.7d), catch, biology and surveys (UK BTS, FR GFS) in Lowestoft format},
-  period      = {1980-2025},
+  title       = {Input files for SAM: catch, biology, surveys and tagging data},
+  period      = {1988-2025},
   access      = {Public},
   source      = {folder},
-  description = {Replace with your own files. Either the files SAM reads directly (cn, cw, dw, lw, lf, sw, mo, nm, pf, pm, survey) or landings and discards separately (ln, lw, la, dn, dw, sw, mo, nm, pf, pm, tun), as .dat or .txt},
+  description = {caa.txt: Catch at age (1988-2025); caa_cv.txt: CV data for catch at age (1988-2025); cw.txt: catch mean weight (1988-2025); dw.txt: discard mean weight (1988-2025); lf.txt: landing fraction (1988-2025); lw.txt: landing mean weight (1988-2025); matprop.txt: proportion of mature (1950-2026); nm.txt: natural mortality (1988-2026); pf.txt: proportion of f (1988-2026); pm.txt: proportion of m (1988-2026); west.txt: stock mean weight (1950-2026); rfid_index_BioSampleID.txt: Tagging data as index, BiosampleID (2017-2024); rfid_cv_BioSampleID.txt: Tagging data as cv, BiosampleID (2017-2024); survey_T2025-02-05.txt: multi survey file (1988-2026); surveycv_T2025-02-05.txt: cv data for multi survey file (1988-2026); prop_mat_new.txt: no title (1988-2026)},
 }
 
-@Misc{sam_config,
-  originator  = {WGNSSK},
+@Misc{previous_assessment,
+  originator  = {WGWIDE},
   year        = {2026},
-  title       = {SAM model configuration for the example data},
+  title       = {Fits and forecasts from earlier assessments, for comparison with this year's results},
   access      = {Public},
   source      = {folder},
-  description = {Optional: model.cfg, as written by stockassessment::saveConf. Without it, model_assessment_SAM.R uses the default configuration from defcon},
-}
-
-@Misc{stock_info.csv,
-  originator  = {WGNSSK},
-  year        = {2026},
-  title       = {Stock information for the SAG upload: stock code, assessment year, contact, category, model, units},
-  access      = {Public},
-  source      = {file},
-  description = {Replace with the stock's own information. The contact is a placeholder},
-}
-
-@Misc{reference_points.csv,
-  originator  = {WGNSSK},
-  year        = {2026},
-  title       = {PLACEHOLDER reference points (Fmsy, Fmsy_lw, Fmsy_up, Fpa, Flim, Blim, Bpa, MSYBtrigger)},
-  access      = {Public},
-  source      = {file},
-  description = {Example values to make the forecast run; NOT the ICES reference points for ple.27.7d. Replace with the stock's reference points},
-}
-
-@Misc{tac.csv,
-  originator  = {WGNSSK},
-  year        = {2026},
-  title       = {PLACEHOLDER TAC by year},
-  access      = {Public},
-  source      = {file},
-  description = {Example values; NOT the TAC for ple.27.7d. The TAC of the intermediate year caps its catch in the forecast. Replace with the stock's TACs},
+  description = {WGWIDE2025.Rda: last year's fit; forecast_2025.Rda: last year's forecast; fit_official_benchmark.Rda: benchmark fit; forecast_2024.Rda: forecast from 2024 (not used)},
 }

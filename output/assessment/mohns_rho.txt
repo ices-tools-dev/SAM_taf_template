@@ -1,0 +1,4 @@
+"type","mohns_rho"
+"R",0.546
+"SSB",0.012
+"FbarW",0.081

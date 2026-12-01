@@ -1,196 +1,204 @@
+# YEAR_STOCK_assessment
 
-# TAF template for a SAM assessment
+YEAR - STOCK DESCRIPTION - EXPERT GROUP (ADVICE GROUP)
 
-## note to developers
+TAF template version: TEMPLATE_VERSION
 
-before modifying these scripts please install or update the packages
-they use, as shown under Running below.
+This is a Stock Assessment Model (SAM) assessment using the TAF (Transparent Assessment Framework), which makes the assessment transparent and reproducible: everything from the input data to the report tables is made by the scripts in this repository.
 
-This is a template for a Stock Assessment Model (SAM) assessment using
-the TAF (Transparent Assessment Framework). It provides a structured
-approach to conducting stock assessments, ensuring transparency and
-reproducibility.
+## Project structure
 
-## Flow
+📦 TAF project
 
-``` mermaid
-flowchart TD
-  A[("<b>boot/initial/data</b><br/>Lowestoft files, model.cfg,<br/>reference points, TAC, stock info")]
-  B[("<b>boot/data</b>")]
-  C[("<b>data</b><br/>input tables, SAM data")]
-  D[("<b>model</b><br/>SAM fit, retrospective,<br/>leave-one-out, residuals, forecast")]
-  E[("<b>output</b><br/>result and forecast tables,<br/>FLStock, SAG and ASD upload files")]
-  F[("<b>report</b><br/>plots, rounded tables")]
-  P0("taf.boot()")
-  P1("data.R")
-  P2("model.R")
-  P3("output.R")
-  P4("report.R")
-  A --> P0 --> B --> P1 --> C --> P2 --> D --> P3 --> E --> P4 --> F
-  B -.-> P2
-  B -.-> P3
-  C -.-> P3
-  C -.-> P4
-  D -.-> P4
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class A,B boot
-  class C data
-  class D model
-  class E output
-  class F report
+```
+── 📁 boot/
+    ── 📄 DATA.bib                  (describes every input data source)
+    ── 📄 SOFTWARE.bib              (R packages and versions used)
+    ── 📁 initial/data/             (input data for the assessment and forecast)
+        ── 📁 sam_data/             (input files)
+        ── 📁 previous_assessment/  (fits and forecasts from earlier assessments)
+    ── 📁 quarto/                   (presentation templates)
+── 📄 boot.R
+    -> Install the R packages in SOFTWARE.bib
+    -> Copy the input data described in DATA.bib to boot/data/
+── 📄 data.R
+    ── 📄 data_SAM.R
+        -> Read the input files
+        -> Filter and/or modify data
+        -> Write the input data and data weighting tables in data/
+        -> Set up the SAM data object and save it in data/
+── 📄 model.R
+    ── 📄 model_assessment_SAM.R
+        -> Define the SAM configuration
+        -> Fit SAM and run the diagnostics
+    ── 📄 model_forecast_SAM.R
+        -> Predict maturity for the forecast years
+        -> Run the forecast scenarios for the catch options
+── 📄 output.R
+    ── 📄 output_assessment_SAM.R  -> diagnostic tables and plots
+    ── 📄 output_forecast_SAM.R    -> forecast input and output tables
+── 📄 report.R
+    ── 📄 report_assessment_SAM.R  -> plots and tables for the report
+    ── 📄 report_forecast_SAM.R    -> forecast plots, rounded catch options
+── 📄 test.R          (not part of the standard TAF structure)
+    -> Check that a new run reproduces the committed results
+── 📄 publish.R       (not part of the standard TAF structure)
+    -> Make the assessment and forecast presentations in publish/
+── 📁 .github/workflows/
+    -> Run the whole assessment on GitHub when changes are pushed
 ```
 
-Cylinders are data (folder names in bold), rounded boxes are the steps
-that read and write them. Solid arrows: the main flow. Dashed arrows: a
-step also reads an earlier folder. Data only flow forwards.
+Each step (`data.R`, `model.R`, `output.R`, `report.R`) runs the scripts listed under it, one task each. A script that a stock does not need can be removed, together with its `source()` line in the step.
 
-## Running
+📦 TAF project outputs
 
-``` r
-library(TAF)
-install.packages(deps(installed = FALSE),
-                 repos = c("https://fishfollower.r-universe.dev",
-                           "https://ices-tools-prod.r-universe.dev",
-                           "https://flr.r-universe.dev",
-                           "https://cloud.r-project.org"))
-taf.boot()
-source.all()
+```
+All folders below are made by the scripts:
+── 📁 boot/data/      -> copies of the input data, made by boot.R
+── 📁 data/           -> input data tables and the SAM data object
+── 📁 model/
+    ── 📁 assessment/ -> SAM fit and diagnostics
+    ── 📁 forecast/   -> forecast scenarios and settings
+── 📁 output/
+    ── 📁 assessment/ -> diagnostic tables and plots
+    ── 📁 forecast/   -> forecast input and output tables
+── 📁 report/
+    ── 📁 assessment/ -> plots and tables for the expert group report
+    ── 📁 forecast/   -> forecast plots and rounded catch options
+── 📁 publish/        -> presentations for the expert group
 ```
 
-This installs the R packages that the scripts use and that are missing,
-from CRAN or the r-universes above. Run it in an assessment made from
-the template, after removing the scripts it does not use.
+📦 Utility scripts
+
+R scripts that are not steps of the TAF workflow, such as scripts with functions that the steps use, are listed here, for example:
+
+```
+── 📄 utilities.R
+    -> General functions used by all steps: weighting of the data
+       sources, diagnostic plots (leave-out, retrospective, comparison
+       of fits)
+── 📄 utilities_forecast.R
+    -> Forecast functions: scenarios, the catch options table, forecast plots
+── 📄 utilities_DD_model.R
+    -> Stock-specific model used to predict maturity for the latest and
+       the forecast years
+── 📄 utilities_SAM_forecast_from_GIT.R
+    -> Copy of the SAM forecast function from
+       https://github.com/fishfollower/SAM. Do not change it, except to
+       update it from there.
+```
 
 ## Software
 
-- stockassessment 0.12.1 (2026-10-30), from
-  <https://fishfollower.r-universe.dev>. Nielsen A, Berg CW (2014).
-  Estimation of time-varying selectivity in stock assessments using
-  state-space models. Fisheries Research 158: 96-101.
-  <https://doi.org/10.1016/j.fishres.2014.01.014>
+The R packages that the assessment uses and that are not already installed in the TAF environment, and their versions, are listed in `boot/SOFTWARE.bib` (see Running, step 2). The assessment model is:
 
-## Details
+- stockassessment (SAM), from <https://github.com/fishfollower/SAM>. Nielsen A, Berg CW (2014). Estimation of time-varying selectivity in stock assessments using state-space models. Fisheries Research 158: 96-101. <https://doi.org/10.1016/j.fishres.2014.01.014>
 
-Each step runs its own scripts (rounded boxes), which read data
-(cylinders) and write the next folder.
+## Running
 
-### data.R
+### 1. Add the input data
 
-``` mermaid
-flowchart TD
-  A[("<b>boot/data/sam_data</b><br/>Lowestoft files")]
-  S("data_SAM.R")
-  B[("<b>data</b><br/>catage, wcatch, wdiscards, wlandings, landfrac,<br/>wstock, maturity, natmort, propf, propm,<br/>survey_* (csv); data.stock.rds")]
-  A --> S --> B
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class A boot
-  class B data
+Put all input data for the assessment and the forecast in `boot/initial/data/`, as files or folders. This includes the input files for SAM and the data the forecast needs. The file names and formats are up to the stock, as long as the scripts read the same names.
+
+### 2. Describe the data and software in boot/DATA.bib and boot/SOFTWARE.bib
+
+`DATA.bib` and `SOFTWARE.bib` record where the input data and the software come from. `taf.boot()` (run by `boot.R`) reads them to copy the input data to `boot/data/` and to install the R packages, so that anyone can rerun the assessment with the same data and software. They are also how ICES documents which data and software an assessment used.
+
+**DATA.bib** has one entry for each folder or file in `boot/initial/data/`. Draft it with `TAF::draft.data()`, which makes an entry for each of them:
+
+```r
+library(TAF)
+draft.data(originator = "EXPERT GROUP", year = YEAR, period = "FIRST-LAST",
+           file = TRUE)  # file = TRUE writes boot/DATA.bib
 ```
 
-### model.R
+Then fill in the title and description of each entry. An entry looks like this:
 
-``` mermaid
-flowchart TD
-  C[("<b>boot/data/sam_config/</b>model.cfg")]
-  A[("<b>data/</b>data.stock.rds")]
-  S1("model_assessment_SAM.R")
-  R[("<b>boot/data</b><br/>reference_points.csv, tac.csv")]
-  M1[("<b>model/assessment</b><br/>fit, retro_fit, leaveoneout,<br/>residuals, procres (jitter)")]
-  S2("model_forecast_SAM.R")
-  M2[("<b>model/forecast</b><br/>forecast, forecast_F_range")]
-  C --> S1
-  A --> S1
-  S1 --> M1
-  R --> S2
-  M1 --> S2
-  S2 --> M2
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class C,R boot
-  class A data
-  class M1,M2 model
+```
+@Misc{cw.txt,
+  originator  = {EXPERT GROUP},
+  year        = {YEAR},
+  title       = {Catch mean weight at age},
+  period      = {FIRST-LAST},
+  access      = {Public},
+  source      = {file},
+  description = {Input file for SAM},
+}
 ```
 
-### output.R
+`source = {folder}` copies the whole folder, `source = {file}` a single file. Update the year, period, title and description when the data change, and add an entry for each new data source (`draft.data(..., file = TRUE, append = TRUE)`). Check that the period matches the years in the files: a DATA.bib that is out of date misdescribes the data the assessment used.
 
-``` mermaid
-flowchart TD
-  B[("<b>boot/data</b><br/>stock_info.csv, reference_points.csv")]
-  D[("<b>data</b><br/>catch tables")]
-  M1[("<b>model/assessment</b>")]
-  M2[("<b>model/forecast</b>")]
-  S1("output_assessment_SAM.R")
-  S2("output_forecast_SAM.R")
-  S3("output_FLStock_SAM.R")
-  S4("output_SAG_SAM.R")
-  S5("output_ASD_SAM.R")
-  S6("output_qc.R")
-  O1[("<b>output/assessment</b><br/>tab_summary, fatage, natage, partab,<br/>mohns_rho, modtab, qtab, qtab_sd")]
-  O2[("<b>output/forecast</b><br/>tab_fc_*, catch_options,<br/>ssb_blim_prob, Large_F_range_forecast")]
-  O3[("<b>output</b><br/>FLStock objects")]
-  O4[("<b>output/sag</b><br/>SAG upload file")]
-  O5[("<b>output/asd</b><br/>ASD upload file")]
-  O6[("<b>output/qc</b><br/>DATSU checks of the upload files")]
-  M1 --> S1 --> O1
-  B --> S2
-  M2 --> S2 --> O2
-  B --> S3
-  M1 --> S3 --> O3
-  B --> S4
-  D --> S4
-  M1 --> S4
-  M2 --> S4 --> O4
-  B --> S5
-  M1 --> S5
-  O2 --> S5 --> O5
-  O4 --> S6
-  O5 --> S6 --> O6
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class B boot
-  class D data
-  class M1,M2 model
-  class O1,O2,O3,O4,O5,O6 output
+**SOFTWARE.bib** has one entry for each R package the scripts use, with its version and where it comes from. Draft it with `TAF::draft.software()`, which reads the versions installed in your R library:
+
+```r
+library(TAF)
+draft.software(c("TAF", "stockassessment"), file = TRUE)  # writes boot/SOFTWARE.bib
+draft.software("ggplot2", file = TRUE, append = TRUE)     # adds a package
 ```
 
-### report.R
+An entry looks like this:
 
-``` mermaid
-flowchart TD
-  D[("<b>data</b>")]
-  M1[("<b>model/assessment</b>")]
-  O1[("<b>output/assessment</b>")]
-  O2[("<b>output/forecast</b>")]
-  S("report_assessment_SAM.R")
-  S2("report_forecast_SAM.R")
-  R[("<b>report/assessment</b><br/>input, summary, diagnostic and survey plots;<br/>rounded tables")]
-  R2[("<b>report/forecast</b><br/>rounded catch options,<br/>catch over the F range")]
-  D --> S
-  M1 --> S
-  O1 --> S
-  S --> R
-  O2 --> S2 --> R2
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class D data
-  class M1 model
-  class O1,O2 output
-  class R,R2 report
 ```
+@Article{stockassessment,
+  author  = {Anders Nielsen and Casper W. Berg},
+  year    = {2014},
+  title   = {Estimation of time-varying selectivity in stock assessments using state-space models},
+  journal = {Fisheries Research},
+  volume  = {158},
+  pages   = {96--101},
+  doi     = {10.1016/j.fishres.2014.01.014},
+  version = {0.12.1},
+  source  = {fishfollower/SAM/stockassessment@COMMIT},
+}
+```
+
+Add an entry when a script starts to use a new package. A package that is only in your own R library is missing for everyone else.
+
+### 3. Check the settings in the scripts
+
+Go through the settings at the top of each script and adapt them to the stock, for example the file names of the input data, the SAM configuration, the reference points, the intermediate year assumptions and the forecast scenarios.
+
+If a survey fleet is added, removed or reordered, every script that refers to the fleets (the list of surveys, the SAM configuration and the fleet names in tables and plots) must be updated with it.
+
+### 4. Run the assessment
+
+```r
+source("boot.R")
+source("data.R")
+source("model.R")
+source("output.R")
+source("report.R")
+source("test.R")
+source("publish.R")
+```
+
+`boot.R` installs the R packages and copies the input data to `boot/data/`. The steps after it run in the order above.
+
+### 5. Check the results
+
+- `report/`: the plots and tables for the report
+- `output/`: the diagnostics and the forecast tables
+- `test.R`: compares a new run with the results in the last commit. After an intended change to the data or the code, the check fails until the new results are committed as the new reference.
+
+## Special cases in this assessment
+
+This assessment adds the following to the template:
+
+- **Weighting of the data sources** (`data_SAM.R`, `computeExternalWeight()` in `utilities.R`): the CVs of the catch and survey data are smoothed and used as weights in SAM. The weights are written as tables in `data/` and used in `report.R`.
+- **Density-dependent maturity** (`utilities_DD_model.R`, `get_mopred()` in `utilities_forecast.R`): maturity is predicted with a cohort-based model for the latest years, where the observations lag behind, and for the forecast years. It is used in both `data_SAM.R` and `model_forecast_SAM.R`.
+- **Own forecast** (`model_forecast_SAM.R`, `utilities_SAM_forecast_from_GIT.R`): the forecast uses a forecast function copied from the SAM repository rather than the one in the installed package. The settings and results that the output and report scripts need are saved in `model/forecast/forecast_settings.Rda`.
+- **Comparison with earlier years** (`boot/initial/data/previous_assessment/`): last year's fit and forecasts are loaded by the output, report and forecast scripts. Replace them with the new year's results when starting a new assessment year.
+- **Fixed order of the survey fleets**: the order is set in `data_SAM.R` and is assumed, not derived, in `model_assessment_SAM.R` (the configuration), `output_assessment_SAM.R` and `report_assessment_SAM.R` (the fleet names). If a fleet is added, removed or reordered, update all four scripts together.
+- **Reproducibility check** (`test.R`): the folders `data/`, `model/`, `output/` and `report/` are compared with copies named `*_reference`. Files that cannot be reproduced exactly can be skipped with `ignore_files` in `test.R`.
+- **Presentations** (`publish.R`, `boot/quarto/`): the assessment and forecast presentations are made with Quarto, which needs a LaTeX installation (for example TinyTeX).
+- **GitHub Actions** (`.github/workflows/main.yml`): every push to `main` runs the whole assessment, then `test.R` and `publish.R`, and uploads the result folders as artifacts.
+  - `boot.R` is only rerun when the files in `boot/` have changed. Write `--force-boot` in the commit message to force it.
+  - TMB is pinned to version 1.9.23, as later versions break the compilation of stockassessment. Remove the pin when that is fixed in TMB.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+## AI assistance
+
+Parts of this repository's code were structured, refactored, documented and reviewed with the assistance of AI tooling (Claude Code). All scientific methods, model configuration and final results remain the responsibility of the assessment authors.

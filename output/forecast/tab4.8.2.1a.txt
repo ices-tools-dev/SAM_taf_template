@@ -1,0 +1,8 @@
+"";"V1"
+"SSB_intermediat";"2.931"
+"catch_intermediat";"584026"
+"SSB_next";"3.223"
+"FbarW_intermediat";"0.164"
+"rec_intermediat";"15270"
+"rec_next";"9005"
+"rec_next2";"9436"

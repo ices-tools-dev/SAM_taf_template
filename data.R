@@ -1,7 +1,7 @@
-# Prepare data, write TAF data tables
+## Prepare data, write TAF data tables
 
-# Before: sam_data/ (boot/data)
-# After:  input tables (CSV) and data.stock.rds (data)
+## Before: sam_data/ (boot/data)
+## After:  input data and weighting tables, dat.Rda (data)
 
 library(TAF)
 

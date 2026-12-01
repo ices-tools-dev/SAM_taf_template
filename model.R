@@ -1,9 +1,8 @@
 ## Run analysis, write model results
 
-## Before: data/data.stock.rds
-## After: model/assessment/fit.rds, retro_fit.rds, leaveoneout.rds,
-##        residuals.rds, procres.rds (jitter.rds if run),
-##        model/forecast/forecast.RData, forecast_F_range.RData
+## Before: data/dat.Rda
+## After:  model/assessment/fit.Rda, diag.Rda,
+##         model/forecast/forecast*.Rda, forecast_settings.Rda
 
 library(TAF)
 

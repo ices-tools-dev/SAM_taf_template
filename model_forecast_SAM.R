@@ -1,260 +1,443 @@
-# ===============================================================================
-# Prepare intercatch data for SAM assessment
-# Authors: participants of workshop on the validation of new tool for refpts
-#     Klaas Sys (ILVO) <klaas.sys@ilvo.vlaanderen.be>
+#------------------------------------------------------------------------------#
+# model_forecast_SAM.R
 #
-# Distributed under the terms of the MIT
-# ===============================================================================
-
-# Run SAM forecast
-
-# Before:
-#   model/assessment/fit.rds
-#   boot/data/reference_points.csv
-#   boot/data/tac.csv
-# After:
-#   model/forecast/forecast.RData
-#   model/forecast/forecast_F_range.RData
-
-library(TAF)
-library(stockassessment)
-
-# Number of simulations in each forecast: few for a quick test run, more for
-# advice (the forecasts take most of model.R)
-nosim <- 10 # 1000
-
-## housekeeping
-mkdir("model/forecast")
-
-# load assessment model
-fit <- readRDS("model/assessment/fit.rds") ## load SAM model
-
-# update according to assessment/forecast specifics
-base.yr <- max(fit$data$years)
-advice.yr <- base.yr + 2
-int.yr <- as.character(base.yr + 1)
-advice.yrp1 <- as.character(advice.yr + 1)
-base.yr <- as.character(base.yr)
-advice.yr <- as.character(advice.yr)
-
-# laod reference points and TAC
-refpts_path <- taf.data.path("reference_points.csv") ## path to the reference points
-TAC_path <- taf.data.path("tac.csv") ## path to historic TACs
-
-if (file.exists(refpts_path)) {
-  refpts <- read.taf(refpts_path)
-  for (rp in names(refpts)) assign(rp, refpts[[rp]])
-} else {
-  ## Reference points input values (PLACEHOLDERS, replace with the stock's)
-  Fmsy <- 0.30; Fmsy_lw <- 0.20; Fmsy_up <- 0.40; Fpa <- 0.45; Flim <- 0.60
-  Blim <- 9000; MSYBtrigger <- 12500; Bpa <- 12500
-}
-if (file.exists(TAC_path)) {
-  TAC <- read.taf(TAC_path) ## TAC by Year
-  TAC <- TAC$TAC[TAC$Year == int.yr]
-} else {
-  TAC <- 3000 # PLACEHOLDER, TAC of the intermediate year
-}
-
-# define intermediate year Fsq assumption; adjust accordingly
-Flast3 <- fbartable(fit)[as.character(as.numeric(base.yr) - c(2:0)), "Estimate"]
-
-if (all(diff(Flast3) < 0) | all(diff(Flast3) > 0)) {
-  Fsq <- Flast3[3]
-} else {
-  Fsq <- mean(Flast3)
-}
+# Run the short-term forecast scenarios
+#
+# Before: model/assessment/fit.Rda,
+#         boot/data/previous_assessment/WGWIDE2025.Rda, forecast_2025.Rda
+# After:  model/forecast/forecast*.Rda (one file per scenario),
+#         model/forecast/forecast_settings.Rda (settings and results used by
+#         output_forecast_SAM.R and report_forecast_SAM.R)
+#
+# Chapters:
+#  1. Setup
+#  2. Reference points & settings
+#  3. Predicted maturity for forecast years
+#  4. Scenarios (management plan, MSY, 0 catch, Fpa, Flim, Blim, Bpa, Fsq)
+#
+#TODO: Fiks Fpa == FMSY when above MSYBtriggerFsg
+#------------------------------------------------------------------------------#
 
 
-# define forecast settings; modify accordingly see: help(forecast)
 
-year.base <- as.numeric(base.yr)
-ave.years <- max(fit$data$years) + (-4:0) # 5 years here, often 3 years TODO move to top of script as arguments, potentially report on this to the user. - check Sofie forecast script for table of settings
-rec.years <- max(fit$data$years) + (-9:0) # TODO move to top of script as arguments
-savesim <- T
-NA_vec <- rep(NA, length(year.base:as.numeric(advice.yrp1)))
-names(NA_vec) <- c(base.yr, int.yr, advice.yr, advice.yrp1)
-
-forecast_args <- list(
-  fit = fit,
-  fscale = NA_vec,
-  catchval.exact = NA_vec,
-  fval = NA_vec,
-  nextssb = NA_vec,
-  landval = NA_vec,
-  # cwF = NA_vec,
-  nosim = nosim,
-  year.base = year.base,
-  ave.years = ave.years,
-  rec.years = rec.years,
-  label = NULL,
-  # overwriteSelYears = NULL,
-  # deterministic = FALSE,
-  # processNoiseF = TRUE,
-  # customWeights = NULL,
-  # customSel = NULL,
-  # lagR = FALSE,
-  splitLD = TRUE,
-  # addTSB = FALSE,
-  useSWmodel = (fit$conf$stockWeightModel >= 1),
-  useCWmodel = (fit$conf$catchWeightModel >= 1),
-  useMOmodel = (fit$conf$matureModel >= 1),
-  useNMmodel = (fit$conf$mortalityModel >= 1),
-  savesim = savesim
-  # cf.cv.keep.cv = matrix(NA, ncol = 2 * sum(fit$data$fleetTypes == 0), nrow =
-  #                          length(catchval)),
-  # cf.cv.keep.fv = matrix(NA, ncol = 2 * sum(fit$data$fleetTypes == 0), nrow =
-  #                          length(catchval)),
-  # cf.keep.fv.offset = matrix(0, ncol = sum(fit$data$fleetTypes == 0), nrow =
-  #                              length(catchval)),
-  # estimate = median
-)
+#================================================================================#
+# 1. SETUP
+#================================================================================#
+rm(list=ls())
 
 
-## wrapper to make sure the same seed for random number generation is used
-do_forecast <- function(forecast_args) {
-  set.seed(123)
-  do.call("forecast", forecast_args)
-}
 
-## test intermediate year assumption
-forecast_args$fscale[] <- c(1, rep(NA, 3))
-forecast_args$fval[] <- c(NA, rep(Fsq, 3))
-
-Fsq_int.yr <- do_forecast(forecast_args)
-
-Fsq_catch_int.yr <- attributes(Fsq_int.yr)$shorttab["catch", int.yr]
-if (Fsq_catch_int.yr > TAC) {
-  forecast_args$catchval.exact[int.yr] <- TAC
-  forecast_args$fval[int.yr] <- NA
-}
-
-## baseline arguments for forecast
-forecast_args_baseline <- forecast_args
-
-## SSB at beginning of advice year
-forecast_args <- forecast_args_baseline
-forecast_ssb <- do_forecast(forecast_args)
-ssb_advice_yr <- attributes(forecast_ssb)$shorttab["ssb", advice.yr]
-F_int_yr <- attributes(forecast_ssb)$shorttab["fbar", int.yr]
-
-## compute F values (ICES Harvest Control Rule)
-F_MSY_approach <- Fmsy * ifelse(ssb_advice_yr / MSYBtrigger > 1, 1, ssb_advice_yr / MSYBtrigger)
-F_MSY_lw_approach <- Fmsy_lw * ifelse(ssb_advice_yr / MSYBtrigger > 1, 1, ssb_advice_yr / MSYBtrigger)
-
-### define catch options (adjust accordingly)
-catch_scenarios <- c("MSY_approach", "Fmsy", "MSY_approach_lw", "Fmsy_lower", "Fmsy_upper", "F=0", "Fpa", "Flim", "F=Fint", "SSBintplus2=Blim", "SSBintplus2=Bpa", "SSBintplus2=MSYBtrigger")
-ls.forecast <- vector(mode = "list", length = length(catch_scenarios))
-names(ls.forecast) <- catch_scenarios
-
-### forecast
-
-## F targets
-# MSY approach
-forecast_args <- forecast_args_baseline
-forecast_args$fval[advice.yr] <- F_MSY_approach
-forecast_args$label <- "MSY_approach"
-ls.forecast[["MSY_approach"]] <- do_forecast(forecast_args)
-
-# Fmsy
-if (F_MSY_approach != Fmsy) {
-  forecast_args <- forecast_args_baseline
-  forecast_args$fval[advice.yr] <- Fmsy
-  forecast_args$label <- "Fmsy"
-  ls.forecast[["Fmsy"]] <- do_forecast(forecast_args)
-} else {
-  ls.forecast[["Fmsy"]] <- ls.forecast[["MSY_approach"]]
-}
-
-# MSY approach lower
-forecast_args <- forecast_args_baseline
-forecast_args$fval[advice.yr] <- F_MSY_lw_approach
-forecast_args$label <- "MSY_approach_lw"
-ls.forecast[["MSY_approach_lw"]] <- do_forecast(forecast_args)
-
-# Fmsy lower
-if (F_MSY_lw_approach != Fmsy_lw) {
-  forecast_args <- forecast_args_baseline
-  forecast_args$fval[advice.yr] <- Fmsy_lw
-  forecast_args$label <- "Fmsy_lower"
-  ls.forecast[["Fmsy_lower"]] <- do_forecast(forecast_args)
-} else {
-  ls.forecast[["Fmsy_lower"]] <- ls.forecast[["MSY_approach_lw"]]
-}
+#------------------------------------------------------------------------------#
+#User input data
+#------------------------------------------------------------------------------#
+TAC <- 533914             #Last year advice, this is in unit tonnes
+nation_quota <- 584.025 #Declared quota intermediate year, note that it must be in units ktonnes
 
 
-# Fmsy upper
-forecast_args <- forecast_args_baseline
-forecast_args$fval[advice.yr] <- Fmsy_up
-forecast_args$label <- "Fmsy_upper"
-ls.forecast[["Fmsy_upper"]] <- do_forecast(forecast_args)
 
-# F=0
-forecast_args <- forecast_args_baseline
-forecast_args$fval[advice.yr] <- NA
-forecast_args$fscale[advice.yr] <- 0
-forecast_args$label <- "F=0"
-ls.forecast[["F=0"]] <- do_forecast(forecast_args)
-ssb_fzero <- attributes(ls.forecast[["F=0"]])$shorttab[grepl("ssb", rownames(attributes(ls.forecast[["F=0"]])$shorttab)), advice.yrp1]
+#================================================================================#
+# 2. REFERENCE POINTS & SETTINGS
+#================================================================================#
+blim <- 2286
+flim =0.291
+fmsy <- 0.21
+msy_btrigger <- 3177
+bpa <- msy_btrigger#3184
 
-# Fpa
-forecast_args <- forecast_args_baseline
-forecast_args$fval[advice.yr] <- Fpa
-forecast_args$label <- "Fpa"
-ls.forecast[["Fpa"]] <- do_forecast(forecast_args)
 
-# Flim
-forecast_args <- forecast_args_baseline
-forecast_args$fval[advice.yr] <- Flim
-forecast_args$label <- "Flim"
-ls.forecast[["Flim"]] <- do_forecast(forecast_args)
+#------------------------------------------------------------------------------#
+#Management plan
+#------------------------------------------------------------------------------#
+fmp <- 0.14
+TAC_cap <- c(0.20,0.25)
 
-# F = Fint
-forecast_args <- forecast_args_baseline
-forecast_args$fval[advice.yr] <- F_int_yr
-forecast_args$label <- "F=Fint"
-ls.forecast[["F=Fint"]] <- do_forecast(forecast_args)
 
-## SSB targets
-# SSBintplus2=Blim
-if (Blim < ssb_fzero) {
-  forecast_args <- forecast_args_baseline
-  forecast_args$fval[advice.yr] <- NA
-  forecast_args$nextssb[advice.yr] <- Blim
-  forecast_args$label <- "SSBintplus2=Blim"
-  ls.forecast[["SSBintplus2=Blim"]] <- do_forecast(forecast_args)
-}
 
-# SSBintplus2=Bpa
-if (Bpa < ssb_fzero) {
-  forecast_args <- forecast_args_baseline
-  forecast_args$fval[advice.yr] <- NA
-  forecast_args$nextssb[advice.yr] <- Bpa
-  forecast_args$label <- "SSBintplus2=Bpa"
-  ls.forecast[["SSBintplus2=Bpa"]] <- do_forecast(forecast_args)
+
+
+#------------------------------------------------------------------------------#
+#Load library, and source files
+#------------------------------------------------------------------------------#
+library(icesTAF)
+library(ggplot2)
+library('stockassessment')
+library(quarto)
+library(ggplotify)   
+library(patchwork)  
+library(ggrepel)
+library(bbmle) #Package used for DD effect on maturity
+library(gridExtra)
+
+
+source('utilities_forecast.R')
+source('utilities.R')
+source('utilities_SAM_forecast_from_GIT.R')
+source('utilities_DD_model.R')
+
+
+
+
+#------------------------------------------------------------------------------#
+#Load the fit object, and make a replica to avoid messing up with the official
+#------------------------------------------------------------------------------#
+load(taf.data.path('previous_assessment', 'WGWIDE2025.Rda'))
+fit_old <- fit
+load('model/assessment/fit.Rda')
+
+
+
+#------------------------------------------------------------------------------#
+#load last runned forecast
+#------------------------------------------------------------------------------#
+load(taf.data.path('previous_assessment', 'forecast_2025.Rda'))
+forecast_last<-tt_stochastic
+
+
+#------------------------------------------------------------------------------#
+#Make the folder structure
+#This is redundant if the report.R has been runned
+#------------------------------------------------------------------------------#
+TAF::mkdir('model/forecast')
+
+
+
+
+
+#MP = the management-plan F-vs-SSB rule curve (see scenario() in
+#forecast_utils.R), looked up by the MP scenario loop below to decide which
+#F to apply each forecast year based on that year's simulated SSB.
+MP<-scenario(blim,bpa,ftarget = fmp)
+
+
+#------------------------------------------------------------------------------#
+#some general settings that may be redundant
+#------------------------------------------------------------------------------#
+rec.years = fit$data$years    #Specify the range to pull recruitment from, this is must go in the forecast but it is not used since we draw from the parameter
+rec_from_par = T              #Compute recruitment from parameter 
+switch_year_range = T         #Flag to initialize a small hack in the forecast function, so it fits the structure of the data
+ave.years <- tail(fit$data$years,3) # which years to compute the means
+sim_years=3
+
+
+
+
+
+#------------------------------------------------------------------------------#
+#Set seed: 
+#------------------------------------------------------------------------------#
+seed_value <- 1234
+
+
+
+
+
+
+
+#================================================================================#
+# 3. PREDICTED MATURITY FOR FORECAST YEARS
+#================================================================================#
+tmp <- get_mopred(fit)
+mo_pred <- round(tmp$mo_pred,digits = 1)
+mopred <- tmp  # saved for the maturity plot in report_forecast_SAM.R
+
+
+
+
+
+
+
+#------------------------------------------------------------------------------#
+#Add predicted maturity into the future
+#------------------------------------------------------------------------------#
+fit2 <- fit
+fit2$data$propMat<-rbind(fit2$data$propMat,mo_pred[rownames(mo_pred)>=(max(fit$data$years)+1),])
+
+
+
+#------------------------------------------------------------------------------#
+#A hack as there is something strange with the dimension in the fit object
+#------------------------------------------------------------------------------#
+if(length(dim(fit2$data$catchMeanWeight))==3){fit2$data$catchMeanWeight<-fit2$data$catchMeanWeight[,,]}
+fit2$data$landFrac<-fit2$data$landFrac[,,]
+fit2$data$landMeanWeight<-fit2$data$landMeanWeight[,,]
+fit2$data$propF<-fit2$data$propF[,,]
+
+
+
+
+
+#================================================================================#
+# 4. SCENARIOS
+#================================================================================#
+print('Run 1/8 MP')
+
+
+
+#------------------------------------------------------------------------------#
+#Compute the TAC for next year. 
+#The structure is written to mimic the XSAM structure of forecast
+#------------------------------------------------------------------------------#
+fBarW =  c(NA,rep(fmp,sim_years))
+catchval.exact = c(nation_quota,rep(NA,sim_years))
+set.seed(seed_value)
+tt<-forecast_XSAM(fit2,fBarW =  fBarW,
+                  catchval.exact = catchval.exact,
+                  ave.years = ave.years,
+                  rec.years = rec.years,
+                  deterministic = F,
+                  bias_correct = F,
+                  rec_from_par = rec_from_par,
+                  switch_year_range = switch_year_range)
+
+
+#Apply management plan, and update the fbarW
+for(i in 1:sim_years){
+  print(i)
+  
+  #update the projection, using the MP if below Btrigger
+  fBarW[i+1]<-MP$F[MP$ssb==round(median(tt[[i+1]]$ssb))]
+  
+  #for future reference in the table
+  if(i==1)new_F<-fBarW[i+1]
+  
+  #The cap rule 
+  if(round(median(tt[i+1][[1]]$ssb))>=bpa){
+    #If larger then cap
+    if(((median(tt[[i+1]]$catch)-median(tt[[i]]$catch))/median(tt[[i]]$catch))>TAC_cap[2]){
+      fBarW[i+1] =  NA
+      catchval.exact[i+1] = median(tt[[i]]$catch)*(1+TAC_cap[2])
+    }
+    
+    if(((median(tt[[i+1]]$catch)-median(tt[[i]]$catch))/median(tt[[i]]$catch))<(-TAC_cap[1])){
+      fBarW[i+1] =  NA
+      catchval.exact[i+1] = median(tt[[i]]$catch)*(1-TAC_cap[1])
+    }
+  }
+  
+  #Refresh
+  set.seed(seed_value)
+  tt<-forecast_XSAM(fit2,fBarW =  fBarW,
+                    catchval.exact = catchval.exact,
+                    ave.years = ave.years,
+                    rec.years = rec.years,
+                    deterministic = F,
+                    bias_correct = F,
+                    rec_from_par = rec_from_par,
+                    switch_year_range = switch_year_range)
+  fBarW[i+1] =  NA
+  catchval.exact[i+1] = median(tt[[i+1]]$catch)
+  print(tt)
 }
 
-# SSBintplus2=MSYBtrigger
-if (MSYBtrigger < ssb_fzero) {
-  forecast_args <- forecast_args_baseline
-  forecast_args$fval[advice.yr] <- NA
-  forecast_args$nextssb[advice.yr] <- MSYBtrigger
-  forecast_args$label <- "SSBintplus2=MSYBtrigger"
-  ls.forecast[["SSBintplus2=MSYBtrigger"]] <- do_forecast(forecast_args)
+
+
+#Do the stochastic forecast on the management plan
+set.seed(seed_value)
+tt_stochastic<-forecast_XSAM(fit2,
+                             fBarW =  fBarW,
+                             catchval.exact = catchval.exact,
+                             ave.years = ave.years,
+                             rec.years = rec.years,
+                             deterministic = F,
+                             rec_from_par = rec_from_par,
+                             bias_correct = F,
+                             switch_year_range = switch_year_range,addTSB = T)
+save(tt_stochastic,file='model/forecast/forecast.Rda')
+
+
+
+
+#------------------------------------------------------------------------------#
+#MSY approach
+#------------------------------------------------------------------------------#
+print('Run 2/8 FMsy')
+fbarW <- c(NA,fmsy,fmsy,fmsy)
+catchval.exact = c(nation_quota,NA,NA,NA)
+for(i in 2:4){
+  print(i)
+  set.seed(seed_value)
+  tt<-forecast_XSAM(fit2,fBarW =  fbarW,
+                    catchval.exact = catchval.exact,
+                    ave.years = ave.years,
+                    rec.years = rec.years,
+                    deterministic = F,
+                    bias_correct = F,
+                    rec_from_par = rec_from_par,
+                    switch_year_range = switch_year_range)
+  
+  #reduce F if SSB is below btrigger
+  fbarW[i]<-fbarW[i]*median(tt[[i]]$ssb)/msy_btrigger
+
+  #if so, run the new F
+  if(fbarW[i]<fmsy){
+    tt<-forecast_XSAM(fit2,fBarW =  fbarW,
+                      catchval.exact = catchval.exact,
+                      ave.years = ave.years,
+                      rec.years = rec.years,
+                      deterministic = F,
+                      bias_correct = F,
+                      rec_from_par = rec_from_par,
+                      switch_year_range = switch_year_range)
+  }
+  
+  #store the new F
+  if(i==2)new_Fmsy<-round(fbarW[2],digits = 3)
+  
+  fbarW[i]<-NA
+  catchval.exact[i]<- median(tt[[i]]$catch)
 }
 
-save(ls.forecast, file = "model/forecast/forecast.RData")
+set.seed(seed_value)
+tt_stochastic<-forecast_XSAM(fit2,fBarW =  c(NA,NA,NA,NA),
+                             catchval.exact  =  c(median(tt[[1]]$catch),
+                                                  median(tt[[2]]$catch),
+                                                  median(tt[[3]]$catch),
+                                                  median(tt[[4]]$catch)),
+                             ave.years = ave.years,
+                             deterministic = F,
+                             rec.years = rec.years,
+                             rec_from_par = rec_from_par,
+                             switch_year_range = switch_year_range,
+                             bias_correct = F)
+
+save(tt_stochastic,file='model/forecast/forecast_MSY.Rda')
 
 
-### explore range of F options
-F_range <- seq(0, 1, 0.01)
 
-ls.forecast_F_range <- lapply(F_range, function(x) {
-  forecast_args <- forecast_args_baseline
-  forecast_args$savesim <- F
-  forecast_args$fval[advice.yr] <- x
-  forecast_args$label <- paste0("F=", x)
-  do_forecast(forecast_args)
-})
 
-save(ls.forecast_F_range, file = "model/forecast/forecast_F_range.RData")
+
+#------------------------------------------------------------------------------#
+#0 catch
+#------------------------------------------------------------------------------#
+print('Run 3/8 0-catch')
+set.seed(seed_value)
+tt_stochastic<-forecast_XSAM(fit2,
+                             catchval.exact = c(nation_quota,0,0,0),
+                             ave.years = ave.years,
+                             rec.years = rec.years,
+                             deterministic = F,
+                             bias_correct = F,
+                             rec_from_par = rec_from_par,
+                             switch_year_range = switch_year_range)
+save(tt_stochastic,file='model/forecast/forecast_0catch.Rda')
+
+
+
+
+#------------------------------------------------------------------------------#
+#Fpa
+#TODO: this scenario targets `fmsy` (0.21) - there is no separate `fpa`
+#constant defined anywhere in the reference-points section above. May be
+#intentional (Fmsy used as an Fpa proxy for this stock), but confirm with
+#the assessment lead before assuming it's a copy-paste bug.
+#------------------------------------------------------------------------------#
+print('Run 4/8 Fpa')
+run_F_scenario(fit2, fmsy, nation_quota, ave.years, rec.years,
+              rec_from_par, switch_year_range, seed_value,
+              'model/forecast/forecast_Fpa.Rda')
+
+
+
+#------------------------------------------------------------------------------#
+#Flim
+#------------------------------------------------------------------------------#
+print('Run 5/8 Flim')
+run_F_scenario(fit2, flim, nation_quota, ave.years, rec.years,
+              rec_from_par, switch_year_range, seed_value,
+              'model/forecast/forecast_Flim.Rda')
+
+
+
+
+#------------------------------------------------------------------------------#
+#SSB = blim
+#Finds the constant F that makes the realised median SSB hit blim, via an
+#outer search (find_F_for_target_ssb(), utilities_forecast.R) rather
+#than forecast_XSAM()'s own nextssb= option - see that function's header
+#comment for why nextssb= converges a few percent off target for this stock.
+#------------------------------------------------------------------------------#
+print('Run 6/8 Blim')
+F_blim <- find_F_for_target_ssb(fit2,target_ssb=blim,nation_quota=nation_quota,
+                                ave.years=ave.years,rec.years=rec.years,
+                                rec_from_par=rec_from_par,switch_year_range=switch_year_range,
+                                nosim=1000,seed=seed_value)
+
+set.seed(seed_value)
+tt_stochastic<-forecast_XSAM(fit2,
+                             fBarW =  c(NA,NA,NA,NA),
+                             catchval.exact  =  c(nation_quota,NA,NA,NA),
+                             fval = c(NA,F_blim,F_blim,F_blim),
+                             ave.years = ave.years,
+                             deterministic = F,
+                             rec.years = rec.years,
+                             rec_from_par = rec_from_par,
+                             switch_year_range = switch_year_range,
+                             bias_correct = F)
+save(tt_stochastic,file='model/forecast/forecast_Blim.Rda')
+
+#Test: confirm the realised median SSB actually hit blim to within 0.5% -
+#this should always pass now that F is solved from the outside against the
+#realised value itself, rather than relying on forecast_XSAM()'s internal
+#(known-imprecise) nextssb= search.
+rel_diff_blim <- abs(median(tt_stochastic[[3]]$ssb)-blim)/blim
+cat(sprintf('SSB=Blim check: realised median SSB=%s, target blim=%s, diff=%s%%\n',
+           round(median(tt_stochastic[[3]]$ssb)),blim,round(rel_diff_blim*100,2)))
+stopifnot('SSB=Blim did not converge to within 0.5% of blim'=rel_diff_blim<=0.005)
+
+
+#------------------------------------------------------------------------------#
+#SSB = Bpa
+#Same approach as SSB=Blim above.
+#------------------------------------------------------------------------------#
+print('Run 7/8 Bpa')
+F_bpa <- find_F_for_target_ssb(fit2,target_ssb=msy_btrigger,nation_quota=nation_quota,
+                               ave.years=ave.years,rec.years=rec.years,
+                               rec_from_par=rec_from_par,switch_year_range=switch_year_range,
+                               nosim=1000,seed=seed_value)
+
+set.seed(seed_value)
+tt_stochastic<-forecast_XSAM(fit2,fBarW =  c(NA,NA,NA,NA),
+                             catchval.exact  =  c(nation_quota,NA,NA,NA),
+                             fval = c(NA,F_bpa,F_bpa,F_bpa),
+                             ave.years = ave.years,
+                             deterministic = F,
+                             rec.years = rec.years,
+                             rec_from_par = rec_from_par,
+                             switch_year_range = switch_year_range,
+                             bias_correct = F)
+save(tt_stochastic,file='model/forecast/forecast_Bpa.Rda')
+
+#Test: same 0.5% check as SSB=Blim above.
+rel_diff_bpa <- abs(median(tt_stochastic[[3]]$ssb)-msy_btrigger)/msy_btrigger
+cat(sprintf('SSB=MSY Btrigger check: realised median SSB=%s, target=%s, diff=%s%%\n',
+           round(median(tt_stochastic[[3]]$ssb)),msy_btrigger,round(rel_diff_bpa*100,2)))
+stopifnot('SSB=MSY Btrigger did not converge to within 0.5% of msy_btrigger'=rel_diff_bpa<=0.005)
+
+
+#------------------------------------------------------------------------------#
+#Fsq
+#------------------------------------------------------------------------------#
+load('model/forecast/forecast.Rda')
+print('Run 8/8 SQ')
+f_sq <- fbartable(tt_stochastic)[1,1]
+#Unlike every other scenario above, this block used to be missing its
+#set.seed() calls - its stochastic draws silently depended on whatever RNG
+#state happened to be left over from the code before it, rather than being
+#reproducible/independent like the other 7 scenarios. Fixed by seeding here
+#too, same as run_F_scenario() does for the others (confirmed with the
+#assessment lead - this changes SQ's exact numbers vs. the un-seeded
+#version, since it's now drawing from a fresh, defined RNG state instead of
+#an inherited one).
+run_F_scenario(fit2, f_sq, nation_quota, ave.years, rec.years,
+              rec_from_par, switch_year_range, seed_value,
+              'model/forecast/forecast_SQ.Rda')
+
+
+#------------------------------------------------------------------------------#
+#Save the settings and results that output_forecast_SAM.R and
+#report_forecast_SAM.R need
+#------------------------------------------------------------------------------#
+save(fit2, mopred, new_F, new_Fmsy, f_sq, F_blim, F_bpa, seed_value,
+     TAC, nation_quota, blim, flim, fmsy, msy_btrigger, bpa, fmp, TAC_cap,
+     file = 'model/forecast/forecast_settings.Rda')
+
