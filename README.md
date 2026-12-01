@@ -68,6 +68,9 @@ be removed, together with its `source()` line in the step.
 
 📦 Utility scripts
 
+R scripts that are not steps of the TAF workflow, such as scripts with
+functions that the steps use, are listed here, for example:
+
     ── 📄 utilities_get_advice_change_tables_SAM.R
         -> Function that builds the tables comparing this year's advice with
            last year's. Used by output_change_in_advice_SAM.R, which is not yet

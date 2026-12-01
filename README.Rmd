@@ -67,6 +67,8 @@ All folders below are made by the scripts, and are not kept in the repository:
 
 📦 Utility scripts
 
+R scripts that are not steps of the TAF workflow, such as scripts with functions that the steps use, are listed here, for example:
+
 ```
 ── 📄 utilities_get_advice_change_tables_SAM.R
     -> Function that builds the tables comparing this year's advice with
