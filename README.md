@@ -1,54 +1,154 @@
+# YEAR_STOCK_assessment
 
-# TAF template for a SAM assessment
+YEAR - STOCK DESCRIPTION - EXPERT GROUP (ADVICE GROUP)
 
-## note to developers
+TAF template version: TEMPLATE_VERSION
 
-before modifying these scripts please install or update the packages
-they use, as shown under Running below.
+> Made from the TAF template for a SAM assessment
+> (<https://github.com/ices-tools-dev/SAM_taf_template>). Replace YEAR,
+> STOCK (the ICES stock code, e.g. ple.27.7d), STOCK DESCRIPTION, EXPERT
+> GROUP (ADVICE GROUP) and TEMPLATE_VERSION above with the stock’s own
+> information and the version of the template it was made from.
 
-This is a template for a Stock Assessment Model (SAM) assessment using
-the TAF (Transparent Assessment Framework). It provides a structured
-approach to conducting stock assessments, ensuring transparency and
-reproducibility.
+This is a Stock Assessment Model (SAM) assessment using the TAF
+(Transparent Assessment Framework), which makes the assessment
+transparent and reproducible: everything from the input data to the
+report tables is made by the scripts in this repository.
 
-## Flow
+## Project structure
 
-``` mermaid
-flowchart TD
-  A[("<b>boot/initial/data</b><br/>Lowestoft files, model.cfg,<br/>reference points, TAC, stock info")]
-  B[("<b>boot/data</b>")]
-  C[("<b>data</b><br/>input tables, SAM data")]
-  D[("<b>model</b><br/>SAM fit, retrospective,<br/>leave-one-out, residuals, forecast")]
-  E[("<b>output</b><br/>result and forecast tables,<br/>FLStock, SAG and ASD upload files")]
-  F[("<b>report</b><br/>plots, rounded tables")]
-  P0("taf.boot()")
-  P1("data.R")
-  P2("model.R")
-  P3("output.R")
-  P4("report.R")
-  A --> P0 --> B --> P1 --> C --> P2 --> D --> P3 --> E --> P4 --> F
-  B -.-> P2
-  B -.-> P3
-  C -.-> P3
-  C -.-> P4
-  D -.-> P4
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class A,B boot
-  class C data
-  class D model
-  class E output
-  class F report
-```
+📦 TAF project
 
-Cylinders are data (folder names in bold), rounded boxes are the steps
-that read and write them. Solid arrows: the main flow. Dashed arrows: a
-step also reads an earlier folder. Data only flow forwards.
+    ── 📁 boot/
+        ── 📄 DATA.bib                  (describes every input data source)
+        ── 📁 initial/data/             (input data for the assessment)
+            ── 📁 sam_data/             (Lowestoft files)
+            ── 📁 sam_config/           (optional SAM configuration, model.cfg)
+            ── 📄 stock_info.csv        (stock code, assessment year, contact, units)
+            ── 📄 reference_points.csv  (Fmsy, Fpa, Flim, Blim, Bpa, MSYBtrigger)
+            ── 📄 tac.csv               (TAC by year)
+    ── 📄 data.R
+        -> Read the Lowestoft files
+        -> Write the input data as tables in data/
+        -> Set up the SAM data object and save it in data/
+    ── 📄 model.R
+        -> Define the SAM configuration
+        -> Run the SAM assessment and diagnostics (retrospective, leave-one-out,
+           residuals)
+        -> Run the short-term forecast
+        -> Save the model results in model/
+    ── 📄 output.R
+        -> Write tables of the assessment and forecast results in output/
+        -> Write the FLStock objects, and the SAG and ASD upload files
+        -> Check the upload files against the DATSU checks
+    ── 📄 report.R
+        -> Make plots and rounded tables for the report, and save them in report/
+
+📦 TAF project artifacts
+
+    All folders below are made by the scripts, and are not kept in the repository:
+    ── 📁 boot/data/      -> copies of the input data, made by taf.boot()
+    ── 📁 data/           -> input data tables and the SAM data object
+    ── 📁 model/
+        ── 📁 assessment/ -> SAM fit and diagnostics
+        ── 📁 forecast/   -> forecast scenarios
+    ── 📁 output/
+        ── 📁 assessment/ -> tables of the assessment results
+        ── 📁 forecast/   -> forecast tables and catch options
+        ── 📁 sag/        -> SAG upload file
+        ── 📁 asd/        -> ASD upload file
+        ── 📁 qc/         -> DATSU checks of the upload files
+        ── 📄 *_FLStock_object_*.Rdata
+    ── 📁 report/
+        ── 📁 assessment/ -> plots and rounded tables of the assessment
+        ── 📁 forecast/   -> rounded catch options and forecast plots
+
+## Utility scripts
+
+The four steps above run the scripts below, one task each. They are not
+run directly. A script that a stock does not need can be removed,
+together with its `source()` line in the step.
+
+    ── 📄 data.R
+        ── 📄 data_SAM.R
+            -> Read the Lowestoft files, either the files SAM reads directly
+               (cn, cw, dw, lw, lf, sw, mo, nm, pf, pm, survey) or landings and
+               discards separately (ln, lw, la, dn, dw, sw, mo, nm, pf, pm, tun)
+            -> Set the plus group, write the input tables, set up the SAM data
+    ── 📄 model.R
+        ── 📄 model_assessment_SAM.R
+            -> Read model.cfg, or use the default configuration if there is none
+            -> Fit SAM, run the retrospective, leave-one-out and residuals
+        ── 📄 model_forecast_SAM.R
+            -> Read the reference points and TAC
+            -> Run the forecast scenarios for the catch options and an F range
+    ── 📄 output.R
+        ── 📄 output_assessment_SAM.R  -> assessment tables, Mohn's rho
+        ── 📄 output_forecast_SAM.R    -> forecast tables, catch options
+        ── 📄 output_FLStock_SAM.R     -> FLStock objects
+        ── 📄 output_SAG_SAM.R         -> SAG upload file (written, not uploaded)
+        ── 📄 output_ASD_SAM.R         -> ASD upload file (written, not uploaded)
+        ── 📄 output_qc.R              -> DATSU checks of the upload files
+    ── 📄 report.R
+        ── 📄 report_assessment_SAM.R  -> assessment plots and rounded tables
+        ── 📄 report_forecast_SAM.R    -> rounded catch options, forecast plots
+
+Not yet part of the template: `output_change_in_advice_SAM.R`,
+`report_change_in_advice_SAM.R` and
+`utilities_get_advice_change_tables_SAM.R` (tables comparing this year’s
+advice with last year’s).
+
+## Software
+
+- stockassessment 0.12.1 (2026-10-30), from
+  <https://fishfollower.r-universe.dev>. Nielsen A, Berg CW (2014).
+  Estimation of time-varying selectivity in stock assessments using
+  state-space models. Fisheries Research 158: 96-101.
+  <https://doi.org/10.1016/j.fishres.2014.01.014>
+
+The other R packages are installed from CRAN and the r-universes listed
+under Running.
 
 ## Running
+
+### 1. Add the input data
+
+Put the input data in `boot/initial/data/`:
+
+- the Lowestoft files in `sam_data/`, as `.dat` or `.txt`
+- optionally, the SAM configuration in `sam_config/model.cfg`, as
+  written by `stockassessment::saveConf()`. Without it, the default
+  configuration from `defcon()` is used, adjusted in
+  `model_assessment_SAM.R`.
+- `stock_info.csv`, `reference_points.csv` and `tac.csv`, with the
+  stock’s own values
+
+The template comes with example data in these folders. Replace all of
+it, including the example reference points and TAC, which are
+placeholders.
+
+### 2. Describe the data in boot/DATA.bib
+
+Each folder or file in `boot/initial/data/` has an entry in
+`boot/DATA.bib`. Update the year, period, originator, title and
+description of each entry when the data change, and add an entry for
+each new data source (for example with `TAF::draft.data()`). Check that
+the period matches the years in the files: a DATA.bib that is out of
+date misdescribes the data the assessment used.
+
+### 3. Check the settings in the scripts
+
+- `data_SAM.R`: the plus group
+- `model_assessment_SAM.R`: the configuration, if there is no
+  `model.cfg`
+- `model_forecast_SAM.R`: the number of simulations (`nosim`; few for a
+  quick test run, 1000 for advice) and the intermediate year assumptions
+
+If a survey fleet is added, removed or reordered, the configuration
+(`model.cfg`, or the configuration in `model_assessment_SAM.R`) must be
+updated with it.
+
+### 4. Install the packages and run the assessment
 
 ``` r
 library(TAF)
@@ -62,135 +162,18 @@ source.all()
 ```
 
 This installs the R packages that the scripts use and that are missing,
-from CRAN or the r-universes above. Run it in an assessment made from
-the template, after removing the scripts it does not use.
+copies the input data to `boot/data/` (`taf.boot()`), and runs `data.R`,
+`model.R`, `output.R` and `report.R` in order (`source.all()`). A single
+step can be run with, for example, `sourceTAF("model.R")`.
 
-## Software
+### 5. Check the results
 
-- stockassessment 0.12.1 (2026-10-30), from
-  <https://fishfollower.r-universe.dev>. Nielsen A, Berg CW (2014).
-  Estimation of time-varying selectivity in stock assessments using
-  state-space models. Fisheries Research 158: 96-101.
-  <https://doi.org/10.1016/j.fishres.2014.01.014>
+- `output/qc/`: the DATSU checks of the SAG and ASD upload files
+- `report/`: the plots and tables for the report
+- `output/sag/` and `output/asd/`: the upload files, which are written
+  but not uploaded. Check them before uploading them to SAG and ASD.
 
-## Details
+## Note to template developers
 
-Each step runs its own scripts (rounded boxes), which read data
-(cylinders) and write the next folder.
-
-### data.R
-
-``` mermaid
-flowchart TD
-  A[("<b>boot/data/sam_data</b><br/>Lowestoft files")]
-  S("data_SAM.R")
-  B[("<b>data</b><br/>catage, wcatch, wdiscards, wlandings, landfrac,<br/>wstock, maturity, natmort, propf, propm,<br/>survey_* (csv); data.stock.rds")]
-  A --> S --> B
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class A boot
-  class B data
-```
-
-### model.R
-
-``` mermaid
-flowchart TD
-  C[("<b>boot/data/sam_config/</b>model.cfg")]
-  A[("<b>data/</b>data.stock.rds")]
-  S1("model_assessment_SAM.R")
-  R[("<b>boot/data</b><br/>reference_points.csv, tac.csv")]
-  M1[("<b>model/assessment</b><br/>fit, retro_fit, leaveoneout,<br/>residuals, procres (jitter)")]
-  S2("model_forecast_SAM.R")
-  M2[("<b>model/forecast</b><br/>forecast, forecast_F_range")]
-  C --> S1
-  A --> S1
-  S1 --> M1
-  R --> S2
-  M1 --> S2
-  S2 --> M2
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class C,R boot
-  class A data
-  class M1,M2 model
-```
-
-### output.R
-
-``` mermaid
-flowchart TD
-  B[("<b>boot/data</b><br/>stock_info.csv, reference_points.csv")]
-  D[("<b>data</b><br/>catch tables")]
-  M1[("<b>model/assessment</b>")]
-  M2[("<b>model/forecast</b>")]
-  S1("output_assessment_SAM.R")
-  S2("output_forecast_SAM.R")
-  S3("output_FLStock_SAM.R")
-  S4("output_SAG_SAM.R")
-  S5("output_ASD_SAM.R")
-  S6("output_qc.R")
-  O1[("<b>output/assessment</b><br/>tab_summary, fatage, natage, partab,<br/>mohns_rho, modtab, qtab, qtab_sd")]
-  O2[("<b>output/forecast</b><br/>tab_fc_*, catch_options,<br/>ssb_blim_prob, Large_F_range_forecast")]
-  O3[("<b>output</b><br/>FLStock objects")]
-  O4[("<b>output/sag</b><br/>SAG upload file")]
-  O5[("<b>output/asd</b><br/>ASD upload file")]
-  O6[("<b>output/qc</b><br/>DATSU checks of the upload files")]
-  M1 --> S1 --> O1
-  B --> S2
-  M2 --> S2 --> O2
-  B --> S3
-  M1 --> S3 --> O3
-  B --> S4
-  D --> S4
-  M1 --> S4
-  M2 --> S4 --> O4
-  B --> S5
-  M1 --> S5
-  O2 --> S5 --> O5
-  O4 --> S6
-  O5 --> S6 --> O6
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class B boot
-  class D data
-  class M1,M2 model
-  class O1,O2,O3,O4,O5,O6 output
-```
-
-### report.R
-
-``` mermaid
-flowchart TD
-  D[("<b>data</b>")]
-  M1[("<b>model/assessment</b>")]
-  O1[("<b>output/assessment</b>")]
-  O2[("<b>output/forecast</b>")]
-  S("report_assessment_SAM.R")
-  S2("report_forecast_SAM.R")
-  R[("<b>report/assessment</b><br/>input, summary, diagnostic and survey plots;<br/>rounded tables")]
-  R2[("<b>report/forecast</b><br/>rounded catch options,<br/>catch over the F range")]
-  D --> S
-  M1 --> S
-  O1 --> S
-  S --> R
-  O2 --> S2 --> R2
-  classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
-  classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
-  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
-  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
-  classDef report fill:#f3d9a6,stroke:#c9a35a,color:#1f2933
-  class D data
-  class M1 model
-  class O1,O2 output
-  class R,R2 report
-```
+Before modifying these scripts, install or update the packages they use,
+as shown under Running.
