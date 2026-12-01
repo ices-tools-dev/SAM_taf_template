@@ -27,8 +27,8 @@ fit <- readRDS("model/assessment/fit.rds") ## load SAM model
 
 # update according to assessment/forecast specifics
 base.yr <- max(fit$data$years)
-advice.yr <- base.yr + 2
-int.yr <- as.character(base.yr + 1)
+advice.yr <- base.yr + 1                                                                              # require adjustment
+int.yr <- as.character(base.yr + 0)
 advice.yrp1 <- as.character(advice.yr + 1)
 base.yr <- as.character(base.yr)
 advice.yr <- as.character(advice.yr)
@@ -41,13 +41,13 @@ if (file.exists(refpts_path)) {
   load(file = refpts_path)
 } else {
   ## Reference points input values
-  # Fmsy = ; Fmsy_lw = ; Fmsy_up = ; Fpa = ; Flim = ; Blim = ; MSYBtrigger = ; Bpa =
+Fmsy = 0.191; Fmsy_lw = NA ; Fmsy_up = NA; Fpa = 0.191; Blim = 3067017; MSYBtrigger = 4119337; Bpa =  4119337
 }
 if (file.exists(TAC_path)) {
   load(file = TAC_path) ## named vector [years] with TAC values
   TAC <- TAC[as.character(int.yr)]
 } else {
-  # TAC =
+   TAC =     398186
 }
 
 # define intermediate year Fsq assumption; adjust accordingly

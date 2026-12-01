@@ -1,5 +1,7 @@
+plotParams <- function(fits)
+{
 
- Pars<-list()
+Pars<-list()
 
 for (st in names(fits))
 {
@@ -221,55 +223,7 @@ print(g12, vp = vplayout(1, 4))
 print(g2, vp = vplayout(1, 5:7))
 print(g3, vp = vplayout(2, 1:7))
 
+
+}
 #
 
-
-#prs  <- pars[pars$type == "scaling parameters" , ]
-#prs <- pars[grep("Survival",pars$name),]
-#g   <-  ggplot (prs,aes(name,value,fill=assess))
-#g   <-  g  +  geom_bar(aes(fill = assess   ), position = "dodge", stat="identity")
-#g   <-  g  +  geom_errorbar(aes(ymin=CIlow, ymax=CIup),width=1, position=position_dodge(.9))
-#g3  <-  g  +  ggtitle("survival rates") + xlab("") + theme(axis.text.x = element_text(angle = 90, hjust = 1))
-#x11() ; print(g3)
-#
-#
-##
-##
-##### plot the sd on the prameters
-##
-###
-##prs  <- pars[pars$type == "observation variances" , ]
-##g   <-  ggplot (prs,aes(name,std.dev,fill=assess))
-##g   <-  g  +  geom_bar(aes(fill = assess   ), position = "dodge", stat="identity")
-##g1   <-  g  +  ggtitle("observation \nstd dev")  + xlab("")  + theme(legend.position="none") + theme(axis.text.x = element_text(angle = 90, hjust = 1))
-##
-##
-##
-##prs  <- pars[pars$type == "tag variances" , ]
-##g   <-  ggplot (prs,aes(name,std.dev,fill=assess))
-##g   <-  g  +  ylim(0,3) + geom_bar(aes(fill = assess   ), position = "dodge", stat="identity")
-##g12  <-  g  +  ggtitle("recapture \noverdispersion")  + xlab("")  + theme(legend.position="none") + theme(axis.text.x = element_text(angle = 90, hjust = 1))
-##
-##prs  <- pars[pars$type == "process variances" , ]
-##g   <-  ggplot (prs,aes(name,std.dev,fill=assess))
-##g   <-  g  +  geom_bar(aes(fill = assess   ), position = "dodge", stat="identity")
-##g2  <-  g  +  ggtitle("process \nstd dev")  + xlab("")      + theme(legend.position="none") + theme(axis.text.x = element_text(angle = 90, hjust = 1))
-## 
-##
-##prs  <- pars[pars$type == "scaling parameters" , ]
-##g   <-  ggplot (prs,aes(name,std.dev,fill=assess))
-##g   <-  g  +  geom_bar(aes(fill = assess   ), position = "dodge", stat="identity")
-##g3  <-  g  +  ggtitle("scaling \nparameters") + xlab("") + theme(axis.text.x = element_text(angle = 90, hjust = 1))
-##
-##
-##grid.newpage()
-##pushViewport(viewport(layout = grid.layout(2, 7)))
-##vplayout <- function(x, y) viewport(layout.pos.row = x, layout.pos.col = y)
-##print(g1, vp = vplayout(1, 1:3))  # key is to define vplayout
-##print(g12, vp = vplayout(1, 4))
-##print(g2, vp = vplayout(1, 5:7))
-##print(g3, vp = vplayout(2, 1:7))
-##
-###
-##
-##

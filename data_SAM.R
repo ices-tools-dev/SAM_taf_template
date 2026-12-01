@@ -203,3 +203,17 @@ saveRDS(data.stock, file = "data/data.stock.rds")
 # ====================================================================
 
 # have to decide on a consistent way to do this
+input.data <-list(surveys=survey_data,
+                    residual.fleet= stock_data$cn, 
+                    prop.mature= stock_data$mo, 
+                    stock.mean.weight= stock_data$sw, 
+                    catch.mean.weight= stock_data$cw, 
+                    dis.mean.weight= stock_data$dw, 
+                    land.mean.weight= stock_data$lw,
+                    prop.f= stock_data$pf, 
+                    prop.m= stock_data$pm, 
+                    natural.mortality= stock_data$nm, 
+                    land.frac= stock_data$lf,
+                    recapture=recap)
+
+ save(input.data , file ="./data/input.data.RData")

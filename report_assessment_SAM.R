@@ -9,6 +9,9 @@ rm(list=ls())
 library(TAF)
 library(stockassessment)
 
+source('./boot/software/utils/plotSAMparams.r')    # function to plot SAM parameters
+source('./boot/software/utils/correlation plot.r')  # possibly group all the plotting functoin in a single utils script
+
 # Directories
 mkdir("report/assessment")
 
@@ -38,35 +41,57 @@ load("model/assessment/data.RData")                                             
 #define colours
 colours<- palette.colors(palette="Okabe_Ito")
 
-###########################################################################################
 
-# plot input stock weights at age
-sw <- (fit$data$stockMeanWeight)*1000
+###############################################################################################################
+####### model parameter plots
 
-png(paste('report/assessment/input_stockweights.png',sep=""),  width=2800, height=2300, res=400)
-par(mfrow=c(1,1),mar = c(4,4,1,1))
-matplot(fit$data$years, sw, type="l", lty="solid", lwd=2,col=colours[1:dim(sw)[2]], xlab="Year", bty="l",ylab="Stock weights (g)")
-legend("topleft", legend=as.character(colnames(sw)), lwd=2, lty=1, bty="n",ncol=3,col=colours[1:dim(sw)[2]])
+#   SAM model run paramteres
+fits<-list()
+fits[[1]]<-fit
+names(fits)[1] <- "Mac assessment"
+
+png('report/assessment/SAMparameters.png',  width=3000, height=2500, res=400)
+plotParams(fits)
 dev.off()
 
-#plot input maturity
-mat <- (fit$data$propMat)
+#  paramters of the retro peels
+rets<-as.list(RETRO)      # the retro peels
+rets[[length(rets)+1]]  <- fit
+names(rets) <- c(paste("retro", c(1:c(length(rets)-1))),"fit")
 
-png(paste('report/assessment/input_maturity.png',sep=""),  width=2800, height=2300, res=400)
-par(mfrow=c(1,1),mar = c(4,4,1,1))
-matplot(fit$data$years, mat, type="l", lty="solid", lwd=2, col=colours[1:dim(mat)[2]], xlab="Year", bty="l",ylab="Proportion mature") 
-        legend("topleft", legend=as.character(colnames(mat)), lwd=2, lty=1, bty="n",ncol=3, col=colours[1:dim(mat)[2]])
-
+png('report/assessment/SAMparameters_retro.png',  width=3000, height=2500, res=400)
+plotParams(rets)
 dev.off()
 
-#plot input natural mortality
-mor <- (fit$data$natMor)
 
-png(paste('report/assessment/input_naturalmortality.png',sep=""),  width=2800, height=2300, res=400)
-par(mfrow=c(1,1),mar = c(4,4,1,1))
-matplot(fit$data$years, mor, type="l", lty="solid", lwd=2, col=colours[1:dim(mor)[2]], xlab="Year", bty="l",ylab="Natural mortality") 
-legend("topleft", legend=as.character(colnames(mor)), lwd=2, lty=1, bty="n",ncol=3, col=colours[1:dim(mor)[2]])
+#   observation variance correlation structure 
+dms <- unlist(lapply (fit$rep$obsCov  ,function(x) dim(x)[1]))
+flNames <- attr(fit$data, "fleetNames")
+
+for (fleet in which(dms>1))                 # convert var-covariance matrix to correlation
+{ 
+
+#pick the age range
+amin <-  fit$data$minAgePerFleet[fleet]
+amax <-  fit$data$maxAgePerFleet[fleet]
+
+varcov<- fit$rep$obsCov[[fleet]]
+cor<-varcov
+for (i in 1:dim(cor)[1])
+{
+for (j in 1:dim(cor)[1])
+{
+cor[i,j]  <-  varcov[i,j] /  (sqrt(varcov[i,i]) * sqrt(varcov[j,j]))
+}
+}
+row.names(cor)   <- paste("Age", amin:amax)
+cor<-t(cor)
+row.names(cor)   <- paste("Age",  amin:amax)
+
+png(paste0('report/assessment/obsCor_',flNames[fleet],'.png'),  width=3000, height=2500, res=400)
+my.plotcorr(cor,upper.panel = c( "number"),main=flNames[fleet])                                  
 dev.off()
+}
 
 ###############################################################################################################
 

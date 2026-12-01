@@ -13,11 +13,12 @@ library(stockassessment)
 mkdir("output/assessment")
 
 # load fit
-load("model/assessment/fit.rds", verbose = TRUE)
+load("model/assessment/fit.rds", verbose = TRUE)                      # it is save as RDS
+fit <- readRDS ("model/assessment/fit.rds")
 
 # load retro
-load("model/assessment/retro_fit.rds", verbose = TRUE)
-
+load("model/assessment/retro_fit.rds", verbose = TRUE)               # it is save as RDS
+RETRO <- readRDS("model/assessment/retro_fit.rds" )
 #==================================================================
 # Make tables - assessment
 #==================================================================
@@ -45,7 +46,7 @@ colnames(tab.summary)[5:6] <- c("SSB Low","SSB High")
 colnames(tab.summary)[8:9] <- c("Fbar Low","Fbar High")
 
 if (max(row.names(tab.summary)) > max(row.names(catab))) {
-  # Separate assessment year summary results for stocks with an in-year survey
+  # Separate assessment year summary results for stocks with an in-year survey           ### does not work....
   intyr.row <- cbind(tab.summary[nrow(tab.summary), ],
     data.frame(Catch = NA,"Catch Low" = NA,"Catch High" = NA))
   
