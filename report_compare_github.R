@@ -29,7 +29,9 @@ if (github_repo == "") {
   remote <- suppressWarnings(tryCatch(
     system2("git", c("config", "--get", "remote.origin.url"), stdout = TRUE),
     error = function(e) ""))
-  github_repo <- sub("\\.git$", "", sub(".*github\\.com[:/]", "", remote[1]))
+  # The remote is https://github.com/owner/repo.git or git@github.com:owner/repo.git:
+  # remove everything up to and including the character after github.com
+  github_repo <- sub("\\.git$", "", sub(".*github\\.com.", "", remote[1]))
 }
 results_branch <- "taf-docker-results"
 results_folder <- "taf-results"
