@@ -26,6 +26,15 @@
   description = {reference_points.csv (Fmsy, Fmsy_lw, Fmsy_up, Fpa, Flim, Blim, Bpa, MSYBtrigger), tac.csv (Year, TAC) and stock_info.csv (stock code, assessment year, contact, units for SAG and ASD). Used when run_example = FALSE in model_forecast_SAM.R and the output scripts},
 }
 
+@Misc{previous_assessment,
+  originator  = {Working group, e.g. WGNSSK},
+  year        = {Assessment year, e.g. 2026},
+  title       = {Last year's assessment of stock.code: SAM fit and forecast of the basis of the advice},
+  access      = {Public},
+  source      = {folder},
+  description = {fit_old.rds (SAM fit) and forecast_old.rds (forecast of the basis of the advice) from last year's assessment, for the change in advice. Used when run_example = FALSE},
+}
+
 @Misc{sam_data_example,
   originator  = {Nielsen A, Berg CW, SAM package},
   year        = {2015},
@@ -53,4 +62,13 @@
   access      = {Public},
   source      = {folder},
   description = {reference_points.csv: ICES reference points for cod in IV, VIId and IIIa West (ICES advice 2013), from https://www.gov.scot/publications/revised-editon-fish-shellfish-stocks-2014-edition/pages/14/; no FMSY ranges at the time (NA). tac.csv: EU-Norway TAC for North Sea cod (IV) 2014-2015, from https://www.worldfishing.net/eu-and-norway-agree-north-sea-tacs/142772.article. stock_info.csv: stock code and units for SAG and ASD, contact is a placeholder. Remove together with sam_data_example},
+}
+
+@Misc{previous_assessment_example,
+  originator  = {SAM TAF template},
+  year        = {2015},
+  title       = {Simulated last year's assessment of the example data (North Sea cod): SAM fit and forecast of the basis of the advice},
+  access      = {Public},
+  source      = {script},
+  description = {Made by boot/previous_assessment_example.R: the last year is removed from each data source in sam_data_example, the model is fitted with sam_config_example and the MSY approach is forecast as in model_forecast_SAM.R. Writes fit_old.rds and forecast_old.rds. Remove together with sam_data_example},
 }

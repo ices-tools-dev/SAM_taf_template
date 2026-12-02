@@ -19,15 +19,18 @@ The template is built step by step. It now has the data, model
    `saveConf()`, in `boot/initial/data/sam_config`, see the README there.
 3. Put the stock's reference points and TACs, `reference_points.csv` and
    `tac.csv`, in `boot/initial/data/advice_config`, see the README there.
-4. Update the `sam_data`, `sam_config` and `advice_config` entries in
-   `boot/DATA.bib`: working group, year (the assessment year), period (the
-   first and last year of the data) and title.
+4. Put last year's assessment, `fit_old.rds` and `forecast_old.rds`, in
+   `boot/initial/data/previous_assessment`, see the README there.
+5. Update the `sam_data`, `sam_config`, `advice_config` and
+   `previous_assessment` entries in `boot/DATA.bib`: working group, year
+   (the assessment year), period (the first and last year of the data) and
+   title.
 
 ## Flow
 
 ``` mermaid
 flowchart TD
-  A[("<b>boot/initial/data</b><br/>sam_data, sam_config, advice_config")]
+  A[("<b>boot/initial/data</b><br/>sam_data, sam_config, advice_config,<br/>previous_assessment")]
   B[("<b>boot/data</b>")]
   P0("taf.boot()")
   S1("data_SAM.R")
@@ -35,12 +38,13 @@ flowchart TD
   M1("model_assessment_SAM.R")
   M2("model_forecast_SAM.R")
   O1("output_assessment_SAM.R")
-  O3("output_FLStock_SAM.R,<br/>output_SAG_SAM.R,<br/>output_ASD_SAM.R")
+  O3("output_FLStock_SAM.R,<br/>output_SAG_SAM.R,<br/>output_ASD_SAM.R,<br/>output_change_in_advice_SAM.R")
   C[("<b>data</b><br/>input tables (csv), data.stock.rds,<br/>data_qc.csv")]
   D[("<b>model</b><br/>SAM fit, retrospective,<br/>leave-one-out, residuals,<br/>process residuals, forecast")]
-  E[("<b>output</b><br/>data, model and forecast<br/>tables and figures, FLStock,<br/>SAG and ASD upload files")]
+  E[("<b>output</b><br/>data, model and forecast<br/>tables and figures, FLStock,<br/>SAG and ASD upload files,<br/>change in advice")]
   A --> P0 --> B --> S1 --> C --> M1 --> M2 --> D --> O1 --> O3 --> E
   B -.-> O1
+  B -.-> O3
   C --> S2
   B -.-> S2
   B -.-> M1
@@ -59,7 +63,8 @@ Cylinders are data (folder names in bold), rounded boxes are the scripts
 that read and write them. `data.R` runs `data_SAM.R` and then `data_qc.R`;
 `model.R` runs `model_assessment_SAM.R` and then `model_forecast_SAM.R`;
 `output.R` runs `output_assessment_SAM.R`, `output_FLStock_SAM.R`,
-`output_SAG_SAM.R` and `output_ASD_SAM.R`.
+`output_SAG_SAM.R`, `output_ASD_SAM.R` and
+`output_change_in_advice_SAM.R`.
 
 ## Running
 
@@ -183,6 +188,23 @@ Fbar and catches by year. The file is written, not uploaded.
 Writes the catch scenario table for the Advice and Scenarios Database
 (ASD), `output/asd/<stock>_asd_upload.xml`, from
 `forecast_catch_options.csv`. The labels and notes of the table must be completed before it is uploaded.
+
+### output_change_in_advice_SAM.R
+
+Compares this year's assessment and advice with last year's, `fit_old.rds`
+and `forecast_old.rds` from `boot/data/previous_assessment`. The tables in
+`output/change_in_advice` are:
+
+- `change_stock_summary.csv`: recruitment, SSB and Fbar by year in both
+  assessments, and the change in %
+- `change_forecast.csv`: the forecasts of the basis of the advice in the
+  years they share (last year's advice year is this year's intermediate
+  year)
+- `change_in_advice.csv`: catch and F in the advice year and SSB the year
+  after, last year and this year, and the change in %
+
+The figures `change_ssb.png`, `change_fbar.png`, `change_recruitment.png`
+and `change_forecast.png` show both assessments.
 
 ## Workflow
 
