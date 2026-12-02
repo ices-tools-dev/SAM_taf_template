@@ -1,6 +1,8 @@
-# Run analysis, write model results
+# ====================================================================
+# Run the analysis, write model results
+# ====================================================================
 
-# Before: data/data.stock.rds, sam_config/ or sam_config_example/,
+# Before: data/data.stock.rds (data), sam_config/ or sam_config_example/,
 #         advice_config/ or advice_config_example/ (boot/data)
 # After:  fit.rds, jitter.rds, residuals.rds, procres.rds, retro_fit.rds,
 #         leaveoneout.rds (model/assessment); forecast.RData,
@@ -10,7 +12,7 @@ library(TAF)
 
 mkdir("model")
 
-# Fit SAM and run the diagnostics
+# Main model script: fit SAM and run the diagnostics
 source("model_assessment_SAM.R")
 
 # Other model runs can be added as their own scripts, e.g. an alternative

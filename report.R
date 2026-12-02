@@ -1,4 +1,6 @@
+# ====================================================================
 # Prepare plots and tables for the report, and the presentation
+# ====================================================================
 
 # Before: model/assessment, model/forecast, output/assessment,
 #         output/diagnostic_std, output/diagnostic_ext, output/qc
@@ -10,12 +12,12 @@ library(TAF)
 
 mkdir("report")
 
-# Tables and figures for the report
+# Main report scripts: tables and figures for the report
 source("report_assessment_SAM.R")
 source("report_forecast_SAM.R")
 source("report_change_in_advice_SAM.R")
 
-# Tests of the data, the model and the upload files, shown on the second
+# Tests of the model and the upload files, shown on the second
 # slide of the presentation
 source("report_tests_SAM.R")
 

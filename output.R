@@ -1,10 +1,12 @@
+# ====================================================================
 # Extract results of interest, write TAF output tables
+# ====================================================================
 
 # Before: model/assessment, model/forecast, advice_config/ or
 #         advice_config_example/, previous_assessment/ or
 #         previous_assessment_example/ (boot/data)
-# After:  output/assessment: data_, model_, forecast_ and change_ tables
-#         (csv) and figures (png); output/diagnostic_std,
+# After:  output/assessment: model_, forecast_ and change_ tables (csv)
+#         and figures (png); output/diagnostic_std,
 #         output/diagnostic_ext: diagnostics; output/FLStock: FLStock objects;
 #         output/sag: SAG upload file; output/asd: ASD upload file;
 #         output/qc: DATSU checks of the upload files
@@ -13,7 +15,7 @@ library(TAF)
 
 mkdir("output")
 
-# Tables and figures of the data and the SAM fit
+# Main output script: tables of the SAM fit
 source("output_assessment_SAM.R")
 
 # Diagnostics: the standard diagnostics every assessment must have
