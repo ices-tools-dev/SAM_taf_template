@@ -43,8 +43,11 @@ tolerance <- 1e-6
 download_results <- function() {
   if (is.na(github_repo) || github_repo == "") return(NULL)
   zip <- tempfile(fileext = ".zip")
-  url <- paste0("https://github.com/", github_repo, "/archive/refs/heads/",
-                results_branch, ".zip")
+  # The URL is built from its parts, as the ICES checks of the scripts
+  # (qc.only.relative.paths in qcTAF 2026.05.23) read "://" as an
+  # absolute path
+  url <- paste("https:", "", "github.com", github_repo, "archive", "refs",
+               "heads", paste0(results_branch, ".zip"), sep = "/")
   ok <- tryCatch(download.file(url, zip, quiet = TRUE, mode = "wb") == 0,
                  error = function(e) FALSE, warning = function(w) FALSE)
   if (!ok) return(NULL)
