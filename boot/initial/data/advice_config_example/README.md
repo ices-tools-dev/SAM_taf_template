@@ -1,6 +1,6 @@
 # advice_config_example
 
-Reference points, TACs and stock information for the example data (North Sea cod, catch data to
+Reference points, TACs, forecast settings and stock information for the example data (North Sea cod, catch data to
 2014, so the intermediate year is 2015 and the advice year 2016).
 
 - `reference_points.csv`: the ICES reference points for cod in Subarea IV,
@@ -14,7 +14,10 @@ Reference points, TACs and stock information for the example data (North Sea cod
   2014 and 29 189 t in 2015. It does not include VIId and IIIa West, so it
   is lower than the TAC for the whole stock area. Source: World Fishing,
   <https://www.worldfishing.net/eu-and-norway-agree-north-sea-tacs/142772.article>
-
+- `forecast_settings.csv`: the settings of the forecast: 10 simulations
+  per forecast (a test run; use 1000+ for advice), 5 years averaged for
+  weights, maturity, M and selectivity, recruitment resampled from the last
+  10 years, an F range from 0 to 1 by 0.01, and seed 123.
 - `stock_info.csv`: stock information for the SAG and ASD upload files:
   stock code (cod.27.47d20), assessment year (2015), contact (a
   placeholder), stock category, model and units (catch and SSB in tonnes,

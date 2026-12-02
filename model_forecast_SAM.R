@@ -14,7 +14,7 @@
 
 # Before: model/assessment/fit.rds,
 #         advice_config/ or advice_config_example/ (boot/data):
-#         reference_points.csv, tac.csv
+#         reference_points.csv, tac.csv, forecast_settings.csv
 # After:  forecast.RData, forecast_F_range.RData (model/forecast)
 
 # The forecast follows the ICES MSY approach. The years are counted from the
@@ -24,8 +24,9 @@
 #   than the TAC
 # - advice year: the year after the intermediate year. One forecast per catch
 #   scenario (MSY approach, F = 0, Fpa, Flim, SSB targets, ...)
-# Change the settings below and the catch scenarios for the stock, see
-# help(forecast) for the forecast options.
+# The settings are read from forecast_settings.csv. Change them there, and
+# the catch scenarios below, for the stock; see help(forecast) for the
+# forecast options.
 
 library(TAF)
 library(stockassessment)
@@ -44,12 +45,18 @@ if (run_example) {
   # EXAMPLE forecast for the example data (North Sea cod). Runs only with
   # run_example <- TRUE
 
-  # Settings
-  nosim <- 10            # simulations per forecast: few for a test run, 1000+ for advice
-  ave_years <- 5         # years averaged for weights, maturity, M and selectivity
-  rec_years <- 10        # years that recruitment is resampled from
-  F_range <- seq(0, 1, 0.01)  # F values in the advice year for the F range
-  seed <- 123            # the same random numbers in each forecast
+  # Settings, from forecast_settings.csv:
+  # - nosim: simulations per forecast (few for a test run, 1000+ for advice)
+  # - ave_years: years averaged for weights, maturity, M and selectivity
+  # - rec_years: years that recruitment is resampled from
+  # - F_min, F_max, F_step: F values in the advice year for the F range
+  # - seed: the same random numbers in each forecast
+  settings <- read.taf(taf.data.path(input_folder, "forecast_settings.csv"))
+  nosim <- settings$nosim
+  ave_years <- settings$ave_years
+  rec_years <- settings$rec_years
+  F_range <- seq(settings$F_min, settings$F_max, settings$F_step)
+  seed <- settings$seed
 
   # SAM fit, from model_assessment_SAM.R
   fit <- readRDS("model/assessment/fit.rds")

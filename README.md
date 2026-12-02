@@ -17,8 +17,10 @@ The template is built step by step. It now has the data, model
    `cn.dat`, `cw.dat`, ..., `survey.dat`, see the README there.
 2. Put the stock's model configuration, `model.cfg` written with
    `saveConf()`, in `boot/initial/data/sam_config`, see the README there.
-3. Put the stock's reference points and TACs, `reference_points.csv` and
-   `tac.csv`, in `boot/initial/data/advice_config`, see the README there.
+3. Put the stock's reference points, TACs, forecast settings and stock
+   information, `reference_points.csv`, `tac.csv`, `forecast_settings.csv`
+   and `stock_info.csv`, in `boot/initial/data/advice_config`, see the
+   README there.
 4. Put last year's assessment, `fit_old.rds` and `forecast_old.rds`, in
    `boot/initial/data/previous_assessment`, see the README there.
 5. Update the `sam_data`, `sam_config`, `advice_config` and
@@ -143,7 +145,7 @@ figures and tables are made in `output_diagnostic_std.R` and
 ### model_forecast_SAM.R
 
 Runs the short-term forecast with `forecast()`, following the ICES MSY
-approach. The reference points and TACs are read from
+approach. The reference points, TACs and forecast settings are read from
 `boot/data/advice_config`. The years are counted from the last year of
 catch data:
 
@@ -154,7 +156,7 @@ catch data:
   and SSB at Blim, Bpa and MSY Btrigger (when they can be reached)
 
 The settings (number of simulations, years averaged, recruitment years, F
-range) are at the top of the script. The scenarios are written to
+range, seed) are read from `forecast_settings.csv`. The scenarios are written to
 `forecast.RData`, and a range of F values in the advice year to
 `forecast_F_range.RData`, in `model/forecast`.
 
