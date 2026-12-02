@@ -160,21 +160,26 @@ diagnostics to `output/assessment`. The file names start with the part they
 belong to:
 
 - `data_`: the years with data for each fleet (`data_overview.png`), each
-  data source by age over the years (catch numbers and weights, stock
-  weights, landings fraction, maturity, natural mortality, one figure per
-  survey) and the catch numbers at age as bubbles
+  data source by age over the years (catch numbers, catch, landings and
+  discards weights, stock weights, landings fraction, maturity, natural
+  mortality, proportion of F and M before spawning, one figure per survey),
+  the catch numbers at age as bubbles along the cohorts, and the internal
+  consistency of each survey with more than one age (log index of one age
+  against the next ages of the same cohort)
 - `model_`: tables of the summary by year (recruitment, SSB, Fbar and
   catch with confidence intervals), numbers and F at age, parameters,
   log-likelihood, survey catchability and Mohn's rho; figures of SSB, Fbar,
   recruitment, catch, total biomass, stock-recruitment, the SD of log
-  recruitment, recruits per spawner (ln(R/SSB)), F at age (partial F), the
+  recruitment, log SSB and log Fbar, recruits per spawner (ln(R/SSB)), F at age (partial F), the
   selectivity (F/Fbar at age) by year, the fit to each fleet and the
   parameters; and the diagnostics: residuals, process residuals, the
-  correlation between the observations, retrospective analysis and
-  leave-one-out
+  correlation between the ages of each fleet as estimated by the model and
+  from the residuals, retrospective analysis, leave-one-out and the
+  parameters of the retrospective peels
 
 The figures are drawn with the plot functions of the stockassessment
-package, except the parameter figure (`model_parameters.png`): the
+package, except the parameter figures (`model_parameters.png`, and
+`model_parameters_retro.png` for the retrospective peels): the
 estimates with confidence intervals by type (catchability, observation and
 process SD), labelled with the fleet and ages from the configuration.
 
@@ -208,7 +213,8 @@ and `forecast_old.rds` from `boot/data/previous_assessment`, and writes the
 
 The functions used by the output scripts: `save_png()`, the data and model
 figures (`plot_at_age()`, `plot_by_age()`, `plot_catch_bubbles()`,
-`plot_sd_log_rec()`, `plot_rec_per_ssb()`, `plot_selectivity()`), the
+`plot_internal_consistency()`, `plot_sd_log()`, `plot_rec_per_ssb()`,
+`plot_selectivity()`), the
 parameter table and figure (`sam_parameters()`,
 `plot_sam_parameters()`) and the tables of the change in advice. The
 scripts that use them source the file at the top.
@@ -250,7 +256,8 @@ Writes the tables of the fit rounded for the report to `report/assessment`
 figures that combine the model results: the stock summary (catch,
 recruitment, Fbar and SSB), the retrospective analysis with Mohn's rho
 (lag 1 for recruitment and Fbar, lag 0 for SSB), the leave-one-out runs and
-the proportion at age of the total biomass and of SSB.
+the proportion at age of the total biomass and of SSB (SSB corrected for
+the natural and fishing mortality before spawning).
 
 ### report_forecast_SAM.R
 
@@ -299,7 +306,7 @@ An example PowerPoint presentation of the figures and tables in
 `output/assessment` and `report`, made with officer and flextable, to be
 changed for the stock: the commit that was run (hash, author and time) on
 the title slide; the tests on the second slide; all input data on one
-slide; the stock summary, F at age, the parameters of this year's and last
+slide and the internal consistency of the surveys; the stock summary, F at age, the parameters of this year's and last
 year's assessment and the fit to the data; the retrospective analysis and
 leave-one-out runs; and the forecast, as the change from last year's to
 this year's. Written to

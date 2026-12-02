@@ -99,8 +99,16 @@ save_png({
 }, "leaveout", dir = "report/assessment", width = 11, height = 7.5)
 
 # Proportion at age of the total biomass and of SSB
-biomass <- fit$data$stockMeanWeight[rownames(ntable(fit)), ] * ntable(fit)
-ssb_at_age <- biomass * fit$data$propMat[rownames(ntable(fit)), ]
+# SSB at age, as SAM computes SSB: the numbers at the spawning time, after
+# the mortality before spawning (propM * M + propF * F; propF of the first
+# catch fleet)
+years <- rownames(ntable(fit))
+biomass <- fit$data$stockMeanWeight[years, ] * ntable(fit)
+propF <- fit$data$propF
+if (length(dim(propF)) == 3) propF <- propF[, , 1]
+Z_before <- fit$data$propM[years, ] * fit$data$natMor[years, ] +
+  propF[years, ] * faytable(fit)[years, ]
+ssb_at_age <- biomass * fit$data$propMat[years, ] * exp(-Z_before)
 cols <- palette.colors(ncol(biomass), palette = "Okabe-Ito", recycle = TRUE)
 save_png(barplot(prop.table(t(biomass), margin = 2), space = 0, col = cols,
                  xlab = "Year", ylab = "Proportion of total biomass at age",

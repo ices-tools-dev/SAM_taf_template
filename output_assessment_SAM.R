@@ -16,8 +16,8 @@ library(TAF)
 library(stockassessment)
 
 # Functions: save_png(), plot_by_age(), plot_catch_bubbles(),
-# plot_at_age(), plot_sd_log_rec(), plot_rec_per_ssb(), plot_selectivity(),
-# plot_sam_parameters()
+# plot_internal_consistency(), plot_at_age(), plot_sd_log(),
+# plot_rec_per_ssb(), plot_selectivity(), plot_sam_parameters()
 source("utilities.R")
 
 mkdir("output/assessment")
@@ -45,10 +45,21 @@ save_png(plot_by_age("wstock.csv", "Stock mean weight"), "data_stock_weight")
 save_png(plot_by_age("landfrac.csv", "Landings fraction"), "data_landings_fraction")
 save_png(plot_by_age("maturity.csv", "Proportion mature"), "data_maturity")
 save_png(plot_by_age("natmort.csv", "Natural mortality"), "data_natural_mortality")
+save_png(plot_by_age("wlandings.csv", "Landings mean weight"), "data_landings_weight")
+save_png(plot_by_age("wdiscards.csv", "Discards mean weight"), "data_discards_weight")
+save_png(plot_by_age("propf.csv", "Proportion of F before spawning"), "data_prop_f")
+save_png(plot_by_age("propm.csv", "Proportion of M before spawning"), "data_prop_m")
+
+# Each survey by age over the years, and its internal consistency (when it
+# has more than one age)
 for (file in dir("data", pattern = "^survey_.*\\.csv$")) {
   survey <- sub("^survey_(.*)\\.csv$", "\\1", file)
   save_png(plot_by_age(file, "Index", paste("Survey", survey)),
            paste0("data_survey_", survey))
+  if (ncol(read.taf(file.path("data", file))) > 2) {
+    save_png(plot_internal_consistency(file, paste("Survey", survey)),
+             paste0("data_survey_consistency_", survey), width = 8, height = 8)
+  }
 }
 
 
@@ -115,9 +126,12 @@ save_png(catchplot(fit), "model_catch")
 save_png(tsbplot(fit), "model_tsb")
 save_png(srplot(fit), "model_stock_recruitment")
 
-# Recruitment: the uncertainty of the estimates (SD of log recruitment) and
-# recruits per spawner
-save_png(plot_sd_log_rec(fit), "model_sd_log_recruitment")
+# Uncertainty of the estimates: SD of log recruitment, log SSB and log Fbar
+save_png(plot_sd_log(fit, "logR", "SD of log(recruitment)"), "model_sd_log_recruitment")
+save_png(plot_sd_log(fit, "logssb", "SD of log(SSB)"), "model_sd_log_ssb")
+save_png(plot_sd_log(fit, "logfbar", "SD of log(Fbar)"), "model_sd_log_fbar")
+
+# Recruits per spawner
 save_png(plot_rec_per_ssb(fit), "model_recruits_per_ssb")
 
 # Fishing mortality: F at age over the years (partial F), and the
@@ -147,9 +161,20 @@ save_png(plot_sam_parameters(fit), "model_parameters", width = 10)
 save_png(plot(res), "model_residuals")
 save_png(plot(pres), "model_process_residuals")
 
-# Correlation between the observations of each fleet, by age
+# Correlation between the ages of each fleet: as estimated by the model
+# (observation correlation), and from the one-observation-ahead residuals
+# (empirical correlation). They should be alike if the correlation
+# structure of the configuration fits the data
 save_png(corplot(fit), "model_observation_correlation")
+save_png(corplot(res), "model_residual_correlation")
 
 # Retrospective analysis and leave-one-out runs
 save_png(plot(retro_fit), "model_retro", height = 9)
 save_png(plot(leaveoneout), "model_leaveout", height = 9)
+
+# Parameters of the retrospective peels and the fit, labelled with the last
+# data year of each run: the parameters should be stable when years are
+# removed
+peels <- c(unclass(retro_fit), list(fit))
+names(peels) <- paste("data to", sapply(peels, function(x) max(x$data$years)))
+save_png(plot_sam_parameters(peels), "model_parameters_retro", width = 11)

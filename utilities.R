@@ -35,14 +35,46 @@ plot_by_age <- function(file, ylab, main = ylab) {
   plot_at_age(read.taf(file.path("data", file)), ylab, main)
 }
 
-# Catch numbers at age as bubbles, the area proportional to the catch
+# Catch numbers at age as bubbles, the area proportional to the catch, with
+# a line and a colour for each cohort (year class), so strong year classes
+# can be followed through the ages
 plot_catch_bubbles <- function(file = "catage.csv") {
   x <- read.taf(file.path("data", file))
-  cn <- as.matrix(x[-1])
-  symbols(rep(x$Year, ncol(cn)), rep(as.numeric(colnames(cn)), each = nrow(cn)),
-          circles = sqrt(as.vector(cn) / max(cn, na.rm = TRUE)), inches = 0.12,
-          bg = adjustcolor("steelblue", 0.5), fg = "steelblue",
-          xlab = "Year", ylab = "Age", main = "Catch numbers at age")
+  ages <- as.numeric(names(x)[-1])
+  ca <- data.frame(Year = rep(x$Year, length(ages)),
+                   Age = rep(ages, each = nrow(x)),
+                   Catch = unlist(x[-1], use.names = FALSE))
+  ca$Cohort <- ca$Year - ca$Age
+  ggplot2::ggplot(ca, ggplot2::aes(Year, Age)) +
+    ggplot2::geom_line(ggplot2::aes(group = factor(Cohort)), colour = "grey65",
+                       linewidth = 0.5) +
+    ggplot2::geom_point(ggplot2::aes(size = Catch, colour = factor(Cohort)),
+                        alpha = 0.85) +
+    ggplot2::scale_size_area(max_size = 8) +
+    ggplot2::scale_colour_viridis_d(option = "turbo") +
+    ggplot2::scale_y_continuous(breaks = ages) +
+    ggplot2::labs(title = "Catch numbers at age") +
+    ggplot2::theme_bw() + ggplot2::theme(legend.position = "none")
+}
+
+# Internal consistency of a survey: the log index of each cohort at one age
+# against the next, one panel per pair of ages, with a regression line. A
+# survey that follows the cohorts well gives points close to the line
+plot_internal_consistency <- function(file, main = NULL) {
+  x <- read.taf(file.path("data", file))
+  idx <- as.matrix(x[-1])
+  idx[idx <= 0] <- NA
+  ages <- as.numeric(colnames(idx))
+  if (length(ages) < 2) return(invisible())
+  cohort <- outer(x$Year, ages, "-")
+  by_cohort <- tapply(log(as.vector(idx)),
+                      list(as.vector(cohort), rep(ages, each = nrow(idx))), mean)
+  pairs(by_cohort, labels = paste("Age", ages), gap = 0.3, main = main,
+        panel = function(x, y) {
+          points(x, y, pch = 16, col = adjustcolor("steelblue", 0.6))
+          ok <- is.finite(x) & is.finite(y)
+          if (sum(ok) > 2) abline(lm(y[ok] ~ x[ok]), col = "darkred", lwd = 2)
+        })
 }
 
 
@@ -50,12 +82,13 @@ plot_catch_bubbles <- function(file = "catage.csv") {
 # Model figures
 # ====================================================================
 
-# Standard deviation of log recruitment by year: the uncertainty of the
-# recruitment estimates, which increases in the last years
-plot_sd_log_rec <- function(fit) {
-  sd <- fit$sdrep$sd[names(fit$sdrep$value) == "logR"][seq_len(fit$data$noYears)]
-  plot(fit$data$years, sd, pch = 16, ylim = c(0, max(sd)), xlab = "Year",
-       ylab = "SD of log(recruitment)")
+# Standard deviation by year of an estimate on the log scale, e.g. "logR"
+# (recruitment), "logssb" or "logfbar": the uncertainty of the estimates,
+# which increases in the last years
+plot_sd_log <- function(fit, name, ylab) {
+  sd <- fit$sdrep$sd[names(fit$sdrep$value) == name][seq_len(fit$data$noYears)]
+  plot(fit$data$years, sd, type = "b", pch = 16, ylim = c(0, max(sd, na.rm = TRUE)),
+       xlab = "Year", ylab = ylab)
 }
 
 # Recruits per spawner, ln(R/SSB), by year

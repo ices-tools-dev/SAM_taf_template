@@ -147,11 +147,18 @@ pres <- add_table(pres, "Tests", ft)
 # Data: all input data on one slide
 pres <- add_section(pres, "Data")
 pres <- add_grid(pres, "Input data",
-                 c(file.path(out, c("data_catch_numbers.png", "data_catch_weight.png",
-                                    "data_stock_weight.png", "data_landings_fraction.png",
-                                    "data_maturity.png", "data_natural_mortality.png")),
-                   dir(out, pattern = "^data_survey_.*\\.png$", full.names = TRUE)),
+                 c(file.path(out, c("data_catch_numbers_bubbles.png",
+                                    "data_catch_weight.png", "data_landings_weight.png",
+                                    "data_discards_weight.png", "data_stock_weight.png",
+                                    "data_landings_fraction.png", "data_maturity.png",
+                                    "data_natural_mortality.png", "data_prop_f.png",
+                                    "data_prop_m.png")),
+                   grep("consistency", invert = TRUE, value = TRUE,
+                        dir(out, pattern = "^data_survey_.*\\.png$", full.names = TRUE))),
                  ncol = 4)
+pres <- add_grid(pres, "Survey internal consistency",
+                 dir(out, pattern = "^data_survey_consistency_.*\\.png$",
+                     full.names = TRUE))
 
 # Assessment
 pres <- add_section(pres, "Assessment")
