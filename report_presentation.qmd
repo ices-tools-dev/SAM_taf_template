@@ -51,9 +51,9 @@ out <- "output/assessment"
 
 ```{r tests}
 tests <- read.taf("report/tests/tests.csv")
-tests$status <- ifelse(tests$status == "OK",
-                       "<span style='color:#1a7f37;font-weight:bold'>OK</span>",
-                       "<span style='color:#cf222e;font-weight:bold'>WARNING</span>")
+colour <- c(OK = "#1a7f37", WARNING = "#cf222e", "NOT CHECKED" = "#6e7781")
+tests$status <- paste0("<span style='color:", colour[tests$status],
+                       ";font-weight:bold'>", tests$status, "</span>")
 kable(tests, escape = FALSE, col.names = c("Group", "Test", "Result", "Status"))
 ```
 

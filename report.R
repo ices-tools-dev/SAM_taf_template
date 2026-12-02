@@ -15,8 +15,8 @@ source("report_assessment_SAM.R")
 source("report_forecast_SAM.R")
 source("report_change_in_advice_SAM.R")
 
-# Tests of the data, the model, the forecast and the output, shown on the
-# second slide of the presentation
+# Tests of the data, the model and the upload files, shown on the second
+# slide of the presentation
 source("report_tests_SAM.R")
 
 # Presentation of the figures and tables, rendered with Quarto

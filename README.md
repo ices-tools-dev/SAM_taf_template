@@ -38,10 +38,10 @@ flowchart TD
   M1("model_assessment_SAM.R")
   M2("model_forecast_SAM.R")
   O1("output_assessment_SAM.R,<br/>output_forecast_SAM.R,<br/>output_change_in_advice_SAM.R")
-  O3("output_FLStock_SAM.R,<br/>output_SAG_SAM.R,<br/>output_ASD_SAM.R")
+  O3("output_FLStock_SAM.R,<br/>output_SAG_SAM.R,<br/>output_ASD_SAM.R,<br/>output_qc.R")
   C[("<b>data</b><br/>input tables (csv), data.stock.rds,<br/>data_qc.csv")]
   D[("<b>model</b><br/>SAM fit, retrospective,<br/>leave-one-out, residuals,<br/>process residuals, forecast")]
-  E[("<b>output</b><br/>data, model and forecast<br/>tables and figures, FLStock,<br/>SAG and ASD upload files,<br/>change in advice")]
+  E[("<b>output</b><br/>data, model and forecast<br/>tables and figures, FLStock,<br/>SAG and ASD upload files<br/>and their DATSU checks,<br/>change in advice")]
   R1("report_assessment_SAM.R,<br/>report_forecast_SAM.R,<br/>report_change_in_advice_SAM.R,<br/>report_tests_SAM.R")
   R2("report_presentation.qmd")
   F[("<b>report</b><br/>report tables and figures,<br/>tests, presentation")]
@@ -71,7 +71,7 @@ that read and write them. `data.R` runs `data_SAM.R` and then `data_qc.R`;
 `model.R` runs `model_assessment_SAM.R` and then `model_forecast_SAM.R`;
 `output.R` runs `output_assessment_SAM.R`, `output_forecast_SAM.R`,
 `output_change_in_advice_SAM.R`, `output_FLStock_SAM.R`,
-`output_SAG_SAM.R` and `output_ASD_SAM.R`; `report.R` runs
+`output_SAG_SAM.R`, `output_ASD_SAM.R` and `output_qc.R`; `report.R` runs
 `report_assessment_SAM.R`, `report_forecast_SAM.R`,
 `report_change_in_advice_SAM.R` and `report_tests_SAM.R`, and renders
 `report_presentation.qmd`.
@@ -235,6 +235,16 @@ Writes the catch scenario table for the Advice and Scenarios Database
 (ASD), `output/asd/<stock>_asd_upload.xml`, from
 `forecast_catch_options.csv`. The labels and notes of the table must be completed before it is uploaded.
 
+### output_qc.R
+
+Checks the SAG and ASD upload files against the DATSU checks, the checks
+ICES runs when the files are uploaded, with `icesDatsuQC::runQCChecks()`.
+The checks run locally: only the check definitions are downloaded from
+DATSU, no data are sent. Writes `output/qc/datsu_checks.csv` (one row per
+record type: passed, the number failed, or not checked and why) and
+`output/qc/datsu_failures.csv` (the failed checks). ASD has no DATSU
+dataset yet, so it is not checked.
+
 ### report_assessment_SAM.R
 
 Writes the tables of the fit rounded for the report to `report/assessment`
@@ -260,11 +270,11 @@ the ratio current / previous of the numbers and biomass.
 ### report_tests_SAM.R
 
 Writes `report/tests/tests.csv`: one row per test with the result and the
-status (OK or WARNING). The tests are the data checks of `data_qc.R`; SAM
-converged, the largest gradient and the Hessian; the retrospective peels
-and leave-one-out runs converged, and Mohn's rho of SSB and Fbar within the
-limits; the catch of the basis of the advice and the probability of SSB
-below Blim; and the SAG and ASD upload files written. The limits are set at
+status (OK, WARNING or NOT CHECKED). The tests are the data checks of
+`data_qc.R` (one test for all DATA.bib entries); SAM converged, the largest
+gradient and the Hessian; and whether the SAG and ASD upload files pass the
+checks ICES runs when they are uploaded (DATSU, from `output_qc.R`), so
+they are ready to be sent. The limits are set at
 the top of the script.
 
 ### report_presentation.qmd
@@ -290,3 +300,4 @@ scripts on GitHub. It is started by hand under Actions.
 - ggplot2, for the parameter figures. Wickham H (2016). ggplot2: Elegant
   Graphics for Data Analysis. Springer-Verlag New York.
 - quarto and knitr, for the presentation. Quarto: <https://quarto.org>.
+- icesDatsuQC and icesDatsu, for the DATSU checks of the upload files.
