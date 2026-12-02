@@ -2,7 +2,8 @@
 # Report: tests
 #
 # Checks of the data, the model and the upload files: one row per
-# test with the result and the status (OK, WARNING or NOT CHECKED). Shown
+# test with the result and the status (OK, WARNING, NOT CHECKED, or N/A
+# when there is no earlier run on GitHub to compare with). Shown
 # on the second
 # slide of the presentation
 #
@@ -25,8 +26,10 @@ max_gradient <- 1e-3
 
 tests <- data.frame(group = character(), test = character(),
                     result = character(), status = character())
-add_test <- function(group, test, result, ok) {
-  status <- if (is.na(ok)) "NOT CHECKED" else if (isTRUE(ok)) "OK" else "WARNING"
+add_test <- function(group, test, result, ok, status = NULL) {
+  if (is.null(status)) {
+    status <- if (is.na(ok)) "NOT CHECKED" else if (isTRUE(ok)) "OK" else "WARNING"
+  }
   tests[nrow(tests) + 1, ] <<- list(group, test, as.character(result), status)
 }
 
@@ -69,8 +72,10 @@ for (i in seq_len(nrow(datsu))) {
 # are in report/tests/github_comparison.csv
 comparison <- read.taf("report/tests/github_comparison.csv")
 if (all(is.na(comparison$file))) {
+  # No earlier run, e.g. the first run of the workflow: there is nothing on
+  # GitHub yet when the presentation is made
   add_test("GitHub", "Results match the last run on GitHub",
-           comparison$status[1], NA)
+           "No earlier run on GitHub", NA, status = "N/A")
 } else {
   n <- function(pattern) sum(grepl(pattern, comparison$status))
   csv <- grepl("\\.csv$", comparison$file) & !comparison$status %in% c("new", "missing")

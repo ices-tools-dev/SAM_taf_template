@@ -93,8 +93,9 @@ compare_csv <- function(new, old) {
 remote <- download_results()
 if (is.null(remote)) {
   github_comparison <- data.frame(
-    file = NA, status = paste("not checked: could not download the",
-                              results_branch, "branch of", github_repo))
+    file = NA, status = paste("no earlier run on GitHub: the",
+                              results_branch, "branch of", github_repo,
+                              "could not be downloaded"))
 } else {
   new <- list_files(".")
   old <- list_files(remote)

@@ -278,12 +278,14 @@ tolerance of 1e-6, text identical), the other files only by whether they
 exist in both. Writes `report/tests/github_comparison.csv`: identical,
 different (and in which column), new (only in this run), missing (only on
 GitHub) or not compared, for each file. The branch is downloaded as a zip
-file; if it cannot be downloaded, the comparison is not checked.
+file; if it cannot be downloaded (e.g. the first run of the workflow), the
+test shows "No earlier run on GitHub".
 
 ### report_tests_SAM.R
 
 Writes `report/tests/tests.csv`: one row per test with the result and the
-status (OK, WARNING or NOT CHECKED). The tests are the data checks of
+status (OK, WARNING, NOT CHECKED, or N/A when there is no earlier run on
+GitHub). The tests are the data checks of
 `data_qc.R` (one test for all DATA.bib entries); SAM converged, the largest
 gradient and the Hessian; and whether the SAG and ASD upload files pass the
 checks ICES runs when they are uploaded (DATSU, from `output_qc.R`), so
@@ -295,7 +297,8 @@ the top of the script.
 
 An example PowerPoint presentation of the figures and tables in
 `output/assessment` and `report`, made with officer and flextable, to be
-changed for the stock: the tests on the second slide; all input data on one
+changed for the stock: the commit that was run (hash, author and time) on
+the title slide; the tests on the second slide; all input data on one
 slide; the stock summary, F at age, the parameters of this year's and last
 year's assessment and the fit to the data; the retrospective analysis and
 leave-one-out runs; and the forecast, as the change from last year's to
