@@ -37,8 +37,8 @@ flowchart TD
   S2("data_qc.R")
   M1("model_assessment_SAM.R")
   M2("model_forecast_SAM.R")
-  O1("output_assessment_SAM.R")
-  O3("output_FLStock_SAM.R,<br/>output_SAG_SAM.R,<br/>output_ASD_SAM.R,<br/>output_change_in_advice_SAM.R")
+  O1("output_assessment_SAM.R,<br/>output_forecast_SAM.R,<br/>output_change_in_advice_SAM.R")
+  O3("output_FLStock_SAM.R,<br/>output_SAG_SAM.R,<br/>output_ASD_SAM.R")
   C[("<b>data</b><br/>input tables (csv), data.stock.rds,<br/>data_qc.csv")]
   D[("<b>model</b><br/>SAM fit, retrospective,<br/>leave-one-out, residuals,<br/>process residuals, forecast")]
   E[("<b>output</b><br/>data, model and forecast<br/>tables and figures, FLStock,<br/>SAG and ASD upload files,<br/>change in advice")]
@@ -62,9 +62,9 @@ flowchart TD
 Cylinders are data (folder names in bold), rounded boxes are the scripts
 that read and write them. `data.R` runs `data_SAM.R` and then `data_qc.R`;
 `model.R` runs `model_assessment_SAM.R` and then `model_forecast_SAM.R`;
-`output.R` runs `output_assessment_SAM.R`, `output_FLStock_SAM.R`,
-`output_SAG_SAM.R`, `output_ASD_SAM.R` and
-`output_change_in_advice_SAM.R`.
+`output.R` runs `output_assessment_SAM.R`, `output_forecast_SAM.R`,
+`output_change_in_advice_SAM.R`, `output_FLStock_SAM.R`,
+`output_SAG_SAM.R` and `output_ASD_SAM.R`.
 
 ## Running
 
@@ -145,8 +145,8 @@ range) are at the top of the script. The scenarios are written to
 
 ### output_assessment_SAM.R
 
-Writes tables (csv) and figures (png) of the data, the SAM fit with its
-diagnostics, and the forecast. The file names start with the part they
+Writes tables (csv) and figures (png) of the data and the SAM fit with its
+diagnostics to `output/assessment`. The file names start with the part they
 belong to:
 
 - `data_`: the years with data for each fleet (`data_overview.png`) and each
@@ -157,17 +157,46 @@ belong to:
   catch with confidence intervals), numbers and F at age, parameters,
   log-likelihood, survey catchability and Mohn's rho; figures of SSB, Fbar,
   recruitment, catch, total biomass, stock-recruitment, the fit to each
-  fleet, the parameters and the catchability; and the diagnostics:
+  fleet and the parameters; and the diagnostics:
   residuals, process residuals, retrospective analysis and leave-one-out
-- `forecast_`: one table per scenario, the catch options table of the
-  advice, the probability of SSB below Blim and the F range; figures of the
-  first scenario (the basis of the advice) and of the catch and SSB against
-  F
 
 The figures are drawn with the plot functions of the stockassessment
-package. `data_` and `model_` files are written to `output/assessment`,
-`forecast_` files to `output/forecast`. Blim and the TAC are read from
+package, except the parameter figure (`model_parameters.png`): the
+estimates with confidence intervals by type (catchability, observation and
+process SD), labelled with the fleet and ages from the configuration.
+
+### output_forecast_SAM.R
+
+Writes the `forecast_` tables and figures to `output/assessment`: one table
+per scenario, the catch options table of the advice
+(`forecast_catch_options.csv`), the probability of SSB below Blim and the F
+range; figures of the first scenario (the basis of the advice) and of the
+catch and SSB against F. Blim and the TAC are read from
 `boot/data/advice_config`.
+
+### output_change_in_advice_SAM.R
+
+Compares this year's assessment and advice with last year's, `fit_old.rds`
+and `forecast_old.rds` from `boot/data/previous_assessment`, and writes the
+`change_` tables and figures to `output/assessment`:
+
+- `change_stock_summary.csv`: recruitment, SSB and Fbar by year in both
+  assessments, and the change in %
+- `change_forecast.csv`: the forecasts of the basis of the advice in the
+  years they share (last year's advice year is this year's intermediate
+  year)
+- `change_in_advice.csv`: catch and F in the advice year and SSB the year
+  after, last year and this year, and the change in %
+- `change_stock_summary.png` (SSB, recruitment and Fbar),
+  `change_parameters.png` and `change_forecast.png`: both assessments in
+  the same figure
+
+### utilities.R
+
+The functions used by the output scripts: `save_png()`, `plot_by_age()`,
+the parameter table and figure (`sam_parameters()`,
+`plot_sam_parameters()`) and the tables of the change in advice. The
+scripts that use them source the file at the top.
 
 ### output_FLStock_SAM.R
 
@@ -189,23 +218,6 @@ Writes the catch scenario table for the Advice and Scenarios Database
 (ASD), `output/asd/<stock>_asd_upload.xml`, from
 `forecast_catch_options.csv`. The labels and notes of the table must be completed before it is uploaded.
 
-### output_change_in_advice_SAM.R
-
-Compares this year's assessment and advice with last year's, `fit_old.rds`
-and `forecast_old.rds` from `boot/data/previous_assessment`. The tables in
-`output/change_in_advice` are:
-
-- `change_stock_summary.csv`: recruitment, SSB and Fbar by year in both
-  assessments, and the change in %
-- `change_forecast.csv`: the forecasts of the basis of the advice in the
-  years they share (last year's advice year is this year's intermediate
-  year)
-- `change_in_advice.csv`: catch and F in the advice year and SSB the year
-  after, last year and this year, and the change in %
-
-The figures `change_ssb.png`, `change_fbar.png`, `change_recruitment.png`
-and `change_forecast.png` show both assessments.
-
 ## Workflow
 
 `.github/workflows/qc.yml` runs the ICES quality checks and the TAF
@@ -217,3 +229,5 @@ scripts on GitHub. It is started by hand under Actions.
   Berg CW (2014). Estimation of time-varying selectivity in stock
   assessments using state-space models. Fisheries Research 158: 96-101.
   <https://doi.org/10.1016/j.fishres.2014.01.014>
+- ggplot2, for the parameter figures. Wickham H (2016). ggplot2: Elegant
+  Graphics for Data Analysis. Springer-Verlag New York.

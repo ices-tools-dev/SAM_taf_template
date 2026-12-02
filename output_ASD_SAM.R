@@ -7,7 +7,7 @@
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: output/forecast/forecast_catch_options.csv, model/forecast/forecast.RData,
+# Before: output/assessment/forecast_catch_options.csv, model/forecast/forecast.RData,
 #         advice_config/ or advice_config_example/ (boot/data): stock_info.csv
 # After:  <stock>_asd_upload.xml (output/asd)
 
@@ -30,8 +30,8 @@ info <- list(stockCode = stock_info$StockCode,
              Purpose = stock_info$Purpose,
              contact = stock_info$ContactPerson)
 
-# Catch options, from output_assessment_SAM.R, and the years of the forecast
-catch_options <- read.taf("output/forecast/forecast_catch_options.csv")
+# Catch options, from output_forecast_SAM.R, and the years of the forecast
+catch_options <- read.taf("output/assessment/forecast_catch_options.csv")
 load("model/forecast/forecast.RData")
 int.yr <- ls.forecast[[1]][[2]]$year
 advice.yr <- int.yr + 1
