@@ -11,5 +11,5 @@ conf <- defcon(data)
 saveConf(conf, "boot/initial/data/sam_config/model.cfg")
 ```
 
-Then set `run_example <- FALSE` in `model_assessment_SAM.R`, update the
+Then set `run_example <- FALSE` in `config.R`, update the
 `sam_config` entry in `boot/DATA.bib` and run `taf.boot()` and `model.R`.

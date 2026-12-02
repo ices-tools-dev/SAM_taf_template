@@ -21,7 +21,5 @@ Put the stock's reference points, TACs, forecast settings and stock information 
   `CatchesLandingsUnits`, `RecruitmentUnits`, `StockSizeUnits` and
   `ConfidenceIntervalDefinition`.
 
-Then set `run_example <- FALSE` in `model_forecast_SAM.R` and the output
-scripts, update the
-`advice_config` entry in `boot/DATA.bib` and run `taf.boot()` and
-`model.R`.
+Then set `run_example <- FALSE` in `config.R`, update the `advice_config`
+entry in `boot/DATA.bib` and run `taf.boot()` and `model.R`.

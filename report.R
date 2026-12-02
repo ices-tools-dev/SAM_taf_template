@@ -1,7 +1,7 @@
 # Prepare plots and tables for the report, and the presentation
 
-# Before: model/assessment, model/forecast, output/assessment, output/sag,
-#         output/asd, data/data_qc.csv
+# Before: model/assessment, model/forecast, output/assessment,
+#         output/diagnostic_std, output/diagnostic_ext, output/qc
 # After:  report/assessment, report/forecast, report/change_in_advice:
 #         tables (csv) and figures (png); report/tests/tests.csv;
 #         report/presentation/report_presentation_example.pptx

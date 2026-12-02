@@ -25,9 +25,8 @@ source("utilities.R")
 mkdir("report/change_in_advice")
 dir <- "report/change_in_advice"
 
-# Input folder of last year's assessment, as in
-# output_change_in_advice_SAM.R
-run_example <- TRUE
+# Input folder of last year's assessment (run_example in config.R)
+source("config.R")
 previous_folder <- if (run_example) "previous_assessment_example" else "previous_assessment"
 
 # This year's and last year's forecast of the basis of the advice

@@ -8,6 +8,6 @@ reads them one by one with `read.ices()`:
 - surveys: `survey`
 
 Use the same file names as in `sam_data_example`, and set
-`run_example <- FALSE` in `data_SAM.R`.
+`run_example <- FALSE` in `config.R`.
 Then update the `sam_data` entry in `boot/DATA.bib` (year, period, title)
 and run `taf.boot()` and `data.R`.

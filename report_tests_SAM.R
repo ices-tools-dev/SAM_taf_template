@@ -1,14 +1,14 @@
 # ====================================================================
 # Report: tests
 #
-# Checks of the data, the model and the upload files: one row per
+# Checks of the model and the upload files: one row per
 # test with the result and the status (OK, WARNING or NOT CHECKED). Shown
 # on the second slide of the presentation
 #
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: data/data_qc.csv (data_qc.R), model/assessment/fit.rds,
+# Before: model/assessment/fit.rds,
 #         output/diagnostic_std/convergence_jitter.csv (output_diagnostic_std.R),
 #         output/qc/datsu_checks.csv (output_qc.R)
 # After:  tests.csv (report/tests)
@@ -28,15 +28,6 @@ add_test <- function(group, test, result, ok) {
   status <- if (is.na(ok)) "NOT CHECKED" else if (isTRUE(ok)) "OK" else "WARNING"
   tests[nrow(tests) + 1, ] <<- list(group, test, as.character(result), status)
 }
-
-# Data: the checks of data_qc.R (the DATA.bib entries are found, and their
-# year and period match the data), with the entries that are not ok
-data_qc <- read.taf("data/data_qc.csv")
-ok <- data_qc$status == "ok"
-add_test("Data", "DATA.bib entries match the data",
-         if (all(ok)) paste(sum(ok), "of", length(ok), "ok")
-         else paste0(data_qc$entry[!ok], ": ", data_qc$status[!ok], collapse = "; "),
-         all(ok))
 
 # Model: convergence, gradient and Hessian
 fit <- readRDS("model/assessment/fit.rds")

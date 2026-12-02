@@ -16,7 +16,8 @@
 # ====================================================================
 
 # Before: fit.rds, jitter.rds, residuals.rds, procres.rds, retro_fit.rds
-#         (model/assessment)
+#         (model/assessment); previous_assessment/ or
+#         previous_assessment_example/ (boot/data): fit_old.rds
 # After:  tables (csv) and figures (png) (output/diagnostic_std)
 
 library(TAF)
@@ -35,6 +36,13 @@ jitter <- readRDS("model/assessment/jitter.rds")
 res <- readRDS("model/assessment/residuals.rds")
 pres <- readRDS("model/assessment/procres.rds")
 retro_fit <- readRDS("model/assessment/retro_fit.rds")
+
+# Last year's assessment: the example in
+# boot/data/previous_assessment_example, or the stock's own in
+# boot/data/previous_assessment, set by run_example in config.R
+source("config.R")
+previous_folder <- if (run_example) "previous_assessment_example" else "previous_assessment"
+fit_old <- readRDS(taf.data.path(previous_folder, "fit_old.rds"))
 
 # A jitter refit has reached the same optimum when its log-likelihood is
 # within jitter_tolerance of the fit
@@ -129,7 +137,7 @@ save_png(srplot(fit), "plausibility_stock_recruitment", dir = dir)
 # Fit to the observations, one figure per fleet
 for (f in seq_along(attr(fit$data, "fleetNames"))) {
   name <- gsub("[^a-z0-9]+", "_", tolower(trimws(attr(fit$data, "fleetNames")[f])))
-  save_png(fitplot(fit, fleets = f), paste0("fit_", name), dir = dir)
+  save_png(fitplot(fit, fleets = f), paste0("fit_fleet_", name), dir = dir)
 }
 
 # One-observation-ahead residuals, and process residuals of N and F
@@ -163,3 +171,9 @@ save_png(plot(retro_fit), "retro", dir = dir, height = 9)
 peels <- c(unclass(retro_fit), list(fit))
 names(peels) <- paste("data to", sapply(peels, function(x) max(x$data$years)))
 save_png(plot_sam_parameters(peels), "retro_parameters", dir = dir, width = 11)
+
+# Parameters of this year's and last year's assessment: large changes from
+# one year to the next should be explained (new data, a change in the
+# configuration)
+save_png(plot_sam_parameters(list(current = fit, previous = fit_old)),
+         "retro_parameters_previous_assessment", dir = dir, width = 10)

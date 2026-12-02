@@ -21,8 +21,8 @@ source("utilities.R")
 
 mkdir("output/assessment")
 
-# Input folder, as in model_forecast_SAM.R
-run_example <- TRUE
+# Input folder, as in model_forecast_SAM.R (run_example in config.R)
+source("config.R")
 input_folder <- if (run_example) "advice_config_example" else "advice_config"
 
 # Forecast scenarios and F range, from model_forecast_SAM.R, Blim and the

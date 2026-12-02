@@ -8,9 +8,8 @@
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: output/assessment, output/diagnostic_std, report/assessment,
-#         report/change_in_advice,
-#         report/tests/tests.csv
+# Before: output/assessment, output/diagnostic_std, output/diagnostic_ext,
+#         report/assessment, report/change_in_advice, report/tests/tests.csv
 # After:  report_presentation_example.pptx (report/presentation)
 
 # officer and flextable only need R, so the presentation is also made in
@@ -23,6 +22,8 @@ library(flextable)
 mkdir("report/presentation")
 
 out <- "output/assessment"
+std <- "output/diagnostic_std"
+ext <- "output/diagnostic_ext"
 cia <- "report/change_in_advice"
 
 
@@ -125,35 +126,58 @@ ft <- width(fontsize(ft, size = 10, part = "all"), j = 1:4,
             width = c(1.1, 3.6, 3.1, 1.2))
 pres <- add_table(pres, "Tests", ft)
 
-# Data: all input data on one slide
-pres <- add_section(pres, "Data")
-pres <- add_grid(pres, "Input data",
-                 c(file.path(out, c("data_catch_numbers_bubbles.png",
-                                    "data_catch_weight.png", "data_landings_weight.png",
-                                    "data_discards_weight.png", "data_stock_weight.png",
-                                    "data_landings_fraction.png", "data_maturity.png",
-                                    "data_natural_mortality.png", "data_prop_f.png",
-                                    "data_prop_m.png")),
-                   grep("consistency", invert = TRUE, value = TRUE,
-                        dir(out, pattern = "^data_survey_.*\\.png$", full.names = TRUE))),
-                 ncol = 4)
-pres <- add_grid(pres, "Survey internal consistency",
-                 dir(out, pattern = "^data_survey_consistency_.*\\.png$",
-                     full.names = TRUE))
-
-# Assessment
+# Assessment: stock summary and F at age
 pres <- add_section(pres, "Assessment")
 pres <- add_figure(pres, "Stock summary", "report/assessment/stock_summary.png")
-pres <- add_figure(pres, "F at age", file.path(out, "model_partial_f.png"))
-pres <- add_figure(pres, "Parameters, previous and current",
-                   file.path(out, "change_parameters.png"))
-pres <- add_grid(pres, "Fit to the data",
-                 dir("output/diagnostic_std", pattern = "^fit_.*\\.png$", full.names = TRUE))
+pres <- add_figure(pres, "F at age", file.path(ext, "model_partial_f.png"))
 
-# Diagnostics
-pres <- add_section(pres, "Diagnostics")
+# Standard diagnostics (output_diagnostic_std.R), in its four parts
+round_table <- function(x) {
+  x[sapply(x, is.numeric)] <- lapply(x[sapply(x, is.numeric)], signif, digits = 3)
+  x
+}
+
+# 1. Convergence and model stability
+pres <- add_section(pres, "Convergence and model stability")
+pres <- add_table(pres, "Convergence",
+                  round_table(read.taf(file.path(std, "convergence.csv"))))
+pres <- add_grid(pres, "Jitter: refits from random starting values",
+                 file.path(std, c("convergence_jitter.png",
+                                  "convergence_jitter_loglik.png")), ncol = 2)
+
+# 2. Plausibility
+pres <- add_section(pres, "Plausibility")
+pres <- add_figure(pres, "Parameters", file.path(std, "plausibility_parameters.png"))
+pres <- add_table(pres, "Survey catchability",
+                  round_table(read.taf(file.path(std, "plausibility_catchability.csv"))))
+pres <- add_grid(pres, "Uncertainty: SD of log recruitment, SSB and Fbar",
+                 file.path(std, c("plausibility_sd_log_recruitment.png",
+                                  "plausibility_sd_log_ssb.png",
+                                  "plausibility_sd_log_fbar.png")))
+pres <- add_figure(pres, "Selectivity", file.path(std, "plausibility_selectivity.png"))
+pres <- add_figure(pres, "Stock-recruitment",
+                   file.path(std, "plausibility_stock_recruitment.png"))
+
+# 3. Goodness of fit: residual analysis
+pres <- add_section(pres, "Goodness of fit")
+pres <- add_grid(pres, "Fit to the data",
+                 dir(std, pattern = "^fit_fleet_.*\\.png$", full.names = TRUE))
+pres <- add_figure(pres, "One-observation-ahead residuals",
+                   file.path(std, "fit_residuals.png"))
+pres <- add_figure(pres, "Process residuals", file.path(std, "fit_process_residuals.png"))
+pres <- add_grid(pres, "Correlation between ages: model and residuals",
+                 file.path(std, c("fit_observation_correlation.png",
+                                  "fit_residual_correlation.png")), ncol = 2)
+
+# 4. Retrospective pattern analysis
+pres <- add_section(pres, "Retrospective pattern")
 pres <- add_figure(pres, "Retrospective analysis", "report/assessment/retro.png")
-pres <- add_figure(pres, "Leave-one-out", "report/assessment/leaveout.png")
+pres <- add_table(pres, "Mohn's rho",
+                  round_table(read.taf(file.path(std, "retro_mohns_rho.csv"))))
+pres <- add_figure(pres, "Parameters of the retrospective peels",
+                   file.path(std, "retro_parameters.png"))
+pres <- add_figure(pres, "Parameters, previous and current assessment",
+                   file.path(std, "retro_parameters_previous_assessment.png"))
 
 # Forecast: the change from last year's to this year's
 pres <- add_section(pres, "Forecast: previous and current")

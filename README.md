@@ -27,6 +27,8 @@ The template is built step by step. It now has the data, model
    `previous_assessment` entries in `boot/DATA.bib`: working group, year
    (the assessment year), period (the first and last year of the data) and
    title.
+6. Set `run_example <- FALSE` in `config.R`, so all scripts use the
+   stock's own folders instead of the `*_example` folders.
 
 ## Flow
 
@@ -36,12 +38,11 @@ flowchart TD
   B[("<b>boot/data</b>")]
   P0("taf.boot()")
   S1("data_SAM.R")
-  S2("data_qc.R")
   M1("model_assessment_SAM.R")
   M2("model_forecast_SAM.R")
   O1("output_assessment_SAM.R,<br/>output_diagnostic_std.R,<br/>output_diagnostic_ext.R,<br/>output_forecast_SAM.R,<br/>output_change_in_advice_SAM.R")
   O3("output_FLStock_SAM.R,<br/>output_SAG_SAM.R,<br/>output_ASD_SAM.R,<br/>output_qc.R")
-  C[("<b>data</b><br/>input tables (csv), data.stock.rds,<br/>data_qc.csv")]
+  C[("<b>data</b><br/>input tables (csv), data.stock.rds")]
   D[("<b>model</b><br/>SAM fit, diagnostic runs<br/>(jitter, residuals,<br/>retrospective, leave-one-out),<br/>forecast")]
   E[("<b>output</b><br/>data, model and forecast<br/>tables and figures,<br/>diagnostics, FLStock,<br/>SAG and ASD upload files<br/>and their DATSU checks,<br/>change in advice")]
   R1("report_assessment_SAM.R,<br/>report_forecast_SAM.R,<br/>report_change_in_advice_SAM.R,<br/>report_tests_SAM.R")
@@ -52,8 +53,6 @@ flowchart TD
   C -.-> R1
   B -.-> O1
   B -.-> O3
-  C --> S2
-  B -.-> S2
   B -.-> M1
   B -.-> M2
   classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
@@ -69,7 +68,7 @@ flowchart TD
 ```
 
 Cylinders are data (folder names in bold), rounded boxes are the scripts
-that read and write them. `data.R` runs `data_SAM.R` and then `data_qc.R`;
+that read and write them. `data.R` runs `data_SAM.R`;
 `model.R` runs `model_assessment_SAM.R` and then `model_forecast_SAM.R`;
 `output.R` runs `output_assessment_SAM.R`, `output_diagnostic_std.R`,
 `output_diagnostic_ext.R`, `output_forecast_SAM.R`,
@@ -120,7 +119,8 @@ entry it checks that:
   year of catch data)
 
 Problems are given as warnings and written to `data/data_qc.csv`; they do
-not stop the run.
+not stop the run. `data.R` does not run it yet: add `source("data_qc.R")`
+to `data.R` to use it.
 
 ### model_assessment_SAM.R
 
@@ -162,22 +162,11 @@ range, seed) are read from `forecast_settings.csv`. The scenarios are written to
 
 ### output_assessment_SAM.R
 
-Writes tables (csv) and figures (png) of the data and the SAM fit to
-`output/assessment` (the diagnostics are in `output/diagnostic_std` and
-`output/diagnostic_ext`). The file names start with the part they
-belong to:
-
-- `data_`: the years with data for each fleet (`data_overview.png`), each
-  data source by age over the years (catch numbers, catch, landings and
-  discards weights, stock weights, landings fraction, maturity, natural
-  mortality, proportion of F and M before spawning, one figure per survey),
-  the catch numbers at age as bubbles along the cohorts, and the internal
-  consistency of each survey with more than one age (log index of one age
-  against the next ages of the same cohort)
-- `model_`: tables of the summary by year (recruitment, SSB, Fbar and
-  catch with confidence intervals), numbers and F at age, parameters and
-  log-likelihood; figures of SSB, Fbar, recruitment, catch, total biomass
-  and F at age (partial F)
+Writes the tables of the SAM fit to `output/assessment`: the summary by
+year (recruitment, SSB, Fbar and catch with confidence intervals), numbers
+and F at age, parameters and log-likelihood (`model_*.csv`). The figures
+of the data and the fit are made in `output_diagnostic_std.R` and
+`output_diagnostic_ext.R`.
 
 ### output_diagnostic_std.R
 
@@ -192,19 +181,36 @@ diagnostic runs of `model_assessment_SAM.R`, written to
 2. Plausibility (`plausibility_`): the parameter estimates with confidence
    intervals, survey catchability, the SD of log recruitment, log SSB and
    log Fbar, the selectivity (F/Fbar at age) by year and stock-recruitment
-3. Goodness of fit, residual analysis (`fit_`): the fit to each fleet,
+3. Goodness of fit, residual analysis (`fit_`): the fit to each fleet
+   (`fit_fleet_`),
    one-observation-ahead residuals, process residuals, and the correlation
    between the ages of each fleet as estimated by the model and from the
    residuals
 4. Retrospective pattern analysis (`retro_`): the retrospective analysis
-   with Mohn's rho, and the parameters of the peels
+   with Mohn's rho, the parameters of the peels, and the parameters of this
+   year's and last year's assessment (`fit_old.rds` in
+   `boot/data/previous_assessment`)
 
 ### output_diagnostic_ext.R
 
-Figures of extra diagnostics that are not needed for every assessment, to
-be changed for the stock, written to `output/diagnostic_ext`: leave-one-out
-and recruits per spawner (ln(R/SSB)). A diagnostic that needs new model
-runs is run in `model_assessment_SAM.R`.
+Figures of the input data and the SAM fit that are not part of the
+standard diagnostics, to be changed for the stock, written to
+`output/diagnostic_ext`. Each figure has a comment in the script on what
+to look for. The file names start with the group they belong to:
+
+- `data_`: the years with data for each fleet (`data_overview.png`), each
+  data source by age over the years (catch numbers, catch, landings and
+  discards weights, stock weights, landings fraction, maturity, natural
+  mortality, proportion of F and M before spawning, one figure per survey),
+  the catch numbers at age as bubbles along the cohorts, and the internal
+  consistency of each survey with more than one age (log index of one age
+  against the other ages of the same cohort)
+- `model_`: SSB, Fbar, recruitment, catch and total biomass, F at age
+  (partial F), recruits per spawner (ln(R/SSB)) and leave-one-out, one
+  survey fleet left out at a time
+
+A diagnostic that needs new model runs is run in `model_assessment_SAM.R`.
+Forecast diagnostics are not included yet.
 
 ### output_forecast_SAM.R
 
@@ -228,19 +234,25 @@ and `forecast_old.rds` from `boot/data/previous_assessment`, and writes the
   year)
 - `change_in_advice.csv`: catch and F in the advice year and SSB the year
   after, last year and this year, and the change in %
-- `change_stock_summary.png` (SSB, recruitment and Fbar),
-  `change_parameters.png` and `change_forecast.png`: both assessments in
-  the same figure
+- `change_stock_summary.png` (SSB, recruitment and Fbar) and
+  `change_forecast.png`: both assessments in the same figure
+
+### config.R
+
+Settings shared by the scripts, set in one place: `run_example`. `TRUE`
+runs the template on the example data (North Sea cod) in the `*_example`
+folders of `boot/data`; `FALSE` uses the stock's own folders (`sam_data`,
+`sam_config`, `advice_config`, `previous_assessment`). The scripts that
+need it source the file at the top.
 
 ### utilities.R
 
-The functions used by the model, output and report scripts: `save_png()`, the data and model
-figures (`plot_at_age()`, `plot_by_age()`, `plot_catch_bubbles()`,
-`plot_internal_consistency()`, `plot_sd_log()`, `plot_rec_per_ssb()`,
-`plot_selectivity()`), the
-parameter table and figure (`sam_parameters()`,
-`plot_sam_parameters()`) and the tables of the change in advice. The
-scripts that use them source the file at the top.
+The functions used by the model, output and report scripts: `save_png()`,
+the data and model figures (`plot_at_age()`, `plot_by_age()`,
+`plot_catch_bubbles()`, `plot_internal_consistency()`, `plot_sd_log()`,
+`plot_rec_per_ssb()`, `plot_selectivity()`), the parameter table and
+figure (`sam_parameters()`, `plot_sam_parameters()`) and the tables of the
+change in advice. The scripts that use them source the file at the top.
 
 ### output_FLStock_SAM.R
 
@@ -298,22 +310,21 @@ the ratio current / previous of the numbers and biomass.
 ### report_tests_SAM.R
 
 Writes `report/tests/tests.csv`: one row per test with the result and the
-status (OK, WARNING or NOT CHECKED). The tests are the data checks of
-`data_qc.R` (one test for all DATA.bib entries); SAM converged, the largest
-gradient, the Hessian and the jitter refits (from `output_diagnostic_std.R`);
-and whether the SAG and ASD upload files pass the
-checks ICES runs when they are uploaded (DATSU, from `output_qc.R`), so
+status (OK, WARNING or NOT CHECKED). The tests are: SAM converged, the
+largest gradient, the Hessian and the jitter refits (from
+`output_diagnostic_std.R`); and whether the SAG and ASD upload files pass
+the checks ICES runs when they are uploaded (DATSU, from `output_qc.R`), so
 they are ready to be sent. The limits are set at the top of the script.
 
 ### report_presentation_example.R
 
 An example PowerPoint presentation of the figures and tables in
-`output/assessment` and `report`, made with officer and flextable, to be
-changed for the stock: the tests on the second slide; all input data on one
-slide and the internal consistency of the surveys; the stock summary, F at
-age, the parameters of this year's and last year's assessment and the fit
-to the data; the retrospective analysis and leave-one-out runs; and the
-forecast, as the change from last year's to this year's. Written to
+`output` and `report`, made with officer and flextable, to be changed for
+the stock: the tests on the second slide; the stock summary and F at age;
+the standard diagnostics of `output_diagnostic_std.R` in its four parts
+(convergence and model stability, plausibility, goodness of fit,
+retrospective pattern); and the forecast, as the change from last year's
+to this year's. Written to
 `report/presentation/report_presentation_example.pptx`. officer and
 flextable only need R, so the presentation is also made in the ICES
 workflow.

@@ -4,8 +4,9 @@
 # Intermediate year and catch scenarios for the advice year
 #
 # EXAMPLE: this script is an example of a forecast, set up for the example
-# data (North Sea cod, run_example <- TRUE). The forecast is specific to
-# each stock, so all of it must be checked and changed for the stock: the
+# data (North Sea cod, run_example <- TRUE in config.R). The forecast is
+# specific to each stock, so all of it must be checked and changed for the
+# stock: the
 # settings, the intermediate year assumption, the advice rule and the catch
 # scenarios.
 #
@@ -33,17 +34,16 @@ library(stockassessment)
 
 mkdir("model/forecast")
 
-# Input folder. TRUE uses the reference points and TACs for the example data
-# (North Sea cod) in boot/data/advice_config_example. FALSE uses the stock's
-# own in boot/data/advice_config. Use the same value as run_example in
-# data_SAM.R and model_assessment_SAM.R.
-run_example <- TRUE
+# Input folder: the reference points, TACs and settings for the example
+# data (North Sea cod) in boot/data/advice_config_example, or the stock's
+# own in boot/data/advice_config, set by run_example in config.R
+source("config.R")
 input_folder <- if (run_example) "advice_config_example" else "advice_config"
 
 if (run_example) {
 
   # EXAMPLE forecast for the example data (North Sea cod). Runs only with
-  # run_example <- TRUE
+  # run_example <- TRUE in config.R
 
   # Settings, from forecast_settings.csv:
   # - nosim: simulations per forecast (few for a test run, 1000+ for advice)

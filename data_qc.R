@@ -19,8 +19,8 @@ library(stockassessment)
 
 mkdir("data")
 
-# Use the same value as run_example in data_SAM.R
-run_example <- TRUE
+# run_example: example or stock data
+source("config.R")
 
 bib <- read.bib("boot/DATA.bib")
 is_example <- grepl("_example$", names(bib))
@@ -84,4 +84,5 @@ for (key in names(bib)) {
                                      status = status))
 }
 
+print(checks)
 write.taf(checks, "data_qc.csv", dir = "data", quote = TRUE)

@@ -1,14 +1,19 @@
-# Prepare data, write TAF data tables
+# ====================================================================
+# Prepare input data, write TAF data tables
+# ====================================================================
 
-# Before: sam_data/ (boot/data), boot/DATA.bib
-# After:  input tables (CSV), data.stock.rds and data_qc.csv (data)
+# Before: sam_data/ or sam_data_example/ (boot/data)
+# After:  input tables (csv) and data.stock.rds (data)
 
 library(TAF)
 
 mkdir("data")
 
-# Read the Lowestoft files and set up the SAM data
+# Main data script: read the input data and set up the SAM data
 source("data_SAM.R")
 
-# Check that boot/DATA.bib describes the data
-source("data_qc.R")
+# Other data sets can be added as their own scripts, e.g. a data set for a
+# sensitivity run or a diagnostic. Write their results with their own file
+# names (e.g. data/data.stock_alternative.rds), so they do not overwrite the
+# data of the assessment
+# source("data_SAM_alternative.R")

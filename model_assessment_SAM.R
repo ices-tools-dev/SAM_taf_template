@@ -23,11 +23,10 @@ library(stockassessment)
 
 mkdir("model/assessment")
 
-# Configuration folder. TRUE uses the configuration for the example data
-# (North Sea cod) in boot/data/sam_config_example. FALSE uses the stock's own
-# configuration in boot/data/sam_config. Use the same value as run_example in
-# data_SAM.R.
-run_example <- TRUE
+# Configuration folder: the configuration for the example data (North Sea
+# cod) in boot/data/sam_config_example, or the stock's own in
+# boot/data/sam_config, set by run_example in config.R
+source("config.R")
 config_folder <- if (run_example) "sam_config_example" else "sam_config"
 
 # SAM data, from data_SAM.R

@@ -17,14 +17,14 @@
 library(TAF)
 library(stockassessment)
 
-# Functions: save_png(), plot_sam_parameters(), summary_table(),
+# Functions: save_png(), summary_table(),
 # forecast_table(), advice_values()
 source("utilities.R")
 
 mkdir("output/assessment")
 
-# Input folder of last year's assessment
-run_example <- TRUE
+# Input folder of last year's assessment (run_example in config.R)
+source("config.R")
 previous_folder <- if (run_example) "previous_assessment_example" else "previous_assessment"
 
 # This year's fit and forecast (the first scenario is the basis of the
@@ -60,8 +60,6 @@ save_png({
   recplot(fits)
   fbarplot(fits)
 }, "change_stock_summary", height = 10)
-save_png(plot_sam_parameters(list(current = fit, previous = fit_old)),
-         "change_parameters", width = 10)
 
 
 # ====================================================================

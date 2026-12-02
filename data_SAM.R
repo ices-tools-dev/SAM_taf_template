@@ -22,13 +22,15 @@ library(stockassessment)
 
 mkdir("data")
 
-# Data folder. TRUE runs the template on the example data (North Sea cod from
-# the SAM package) in boot/data/sam_data_example. FALSE uses the stock's own
-# data in boot/data/sam_data. Both folders use the same file names (cn.dat,
-# cw.dat, ...), so name the stock's files the same way.
-run_example <- TRUE
+# Data folder: the example data (North Sea cod from the SAM package) in
+# boot/data/sam_data_example, or the stock's own data in boot/data/sam_data,
+# set by run_example in config.R. Both folders use the same file names
+# (cn.dat, cw.dat, ...), so name the stock's files the same way.
+source("config.R")
 data_folder <- if (run_example) "sam_data_example" else "sam_data"
 
+
+## 
 # Catch
 cn <- read.ices(taf.data.path(data_folder, "cn.dat"))  # catch numbers at age
 cw <- read.ices(taf.data.path(data_folder, "cw.dat"))  # catch mean weight
