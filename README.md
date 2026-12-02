@@ -8,42 +8,58 @@ the stock with SAM (State-space Assessment Model), made from the
 Replace the title and the line above with the assessment year, the stock
 code, the working group and the stock name.
 
-The template is built step by step. It now has the data step; the model,
-output and report steps follow.
+The template is built step by step. It now has the data, model
+(assessment and forecast) and output steps; the report step follows.
 
-## Before running
+## Using your own data
 
-The template has no data. Before running it:
-
-1. Put the stock's Lowestoft files (`.dat` or `.txt`) in
-   `boot/initial/data/sam_data`, see the README there.
-2. Update the `sam_data` entry in `boot/DATA.bib`: working group, year
-   (the assessment year), period (the first and last year of the data)
-   and title.
-
-Without data, `data.R` stops when it cannot find the first file (`cn.dat`).
+1. Put the stock's Lowestoft files in `boot/initial/data/sam_data`, named
+   `cn.dat`, `cw.dat`, ..., `survey.dat`, see the README there.
+2. Put the stock's model configuration, `model.cfg` written with
+   `saveConf()`, in `boot/initial/data/sam_config`, see the README there.
+3. Put the stock's reference points and TACs, `reference_points.csv` and
+   `tac.csv`, in `boot/initial/data/advice_config`, see the README there.
+4. Update the `sam_data`, `sam_config` and `advice_config` entries in
+   `boot/DATA.bib`: working group, year (the assessment year), period (the
+   first and last year of the data) and title.
 
 ## Flow
 
 ``` mermaid
 flowchart TD
-  A[("<b>boot/initial/data/sam_data</b><br/>Lowestoft files")]
-  B[("<b>boot/data/sam_data</b>")]
+  A[("<b>boot/initial/data</b><br/>sam_data, sam_config, advice_config")]
+  B[("<b>boot/data</b>")]
   P0("taf.boot()")
   S1("data_SAM.R")
   S2("data_qc.R")
-  C[("<b>data</b><br/>input tables (csv), data.stock.rds")]
-  Q[("<b>data</b><br/>data_qc.csv")]
-  A --> P0 --> B --> S1 --> C --> S2 --> Q
+  M1("model_assessment_SAM.R")
+  M2("model_forecast_SAM.R")
+  O1("output_assessment_SAM.R")
+  O3("output_FLStock_SAM.R,<br/>output_SAG_SAM.R,<br/>output_ASD_SAM.R")
+  C[("<b>data</b><br/>input tables (csv), data.stock.rds,<br/>data_qc.csv")]
+  D[("<b>model</b><br/>SAM fit, retrospective,<br/>leave-one-out, residuals,<br/>process residuals, forecast")]
+  E[("<b>output</b><br/>data, model and forecast<br/>tables and figures, FLStock,<br/>SAG and ASD upload files")]
+  A --> P0 --> B --> S1 --> C --> M1 --> M2 --> D --> O1 --> O3 --> E
+  B -.-> O1
+  C --> S2
   B -.-> S2
+  B -.-> M1
+  B -.-> M2
   classDef boot fill:#cfd6e0,stroke:#8a96a8,color:#1f2933
   classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
+  classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
+  classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
   class A,B boot
-  class C,Q data
+  class C data
+  class D model
+  class E output
 ```
 
 Cylinders are data (folder names in bold), rounded boxes are the scripts
-that read and write them. `data.R` runs `data_SAM.R` and then `data_qc.R`.
+that read and write them. `data.R` runs `data_SAM.R` and then `data_qc.R`;
+`model.R` runs `model_assessment_SAM.R` and then `model_forecast_SAM.R`;
+`output.R` runs `output_assessment_SAM.R`, `output_FLStock_SAM.R`,
+`output_SAG_SAM.R` and `output_ASD_SAM.R`.
 
 ## Running
 
@@ -72,8 +88,7 @@ per file: catch (`cn`, `cw`, `dw`, `lw`, `lf`), biology (`sw`, `mo`, `nm`,
 `data.stock.rds` and writes the data as TAF tables (`catage.csv`,
 `wcatch.csv`, `wstock.csv`, `survey_<name>.csv` and so on) to `data`.
 
-The template only reads the data. Change the file names to the stock's own
-files, and add the processing the stock needs (plus group, SOP correction,
+The template only reads the data. Add the processing the stock needs (plus group, SOP correction,
 splitting a survey, weights) after the data source it changes.
 
 ### data_qc.R
@@ -88,6 +103,86 @@ entry it checks that:
 
 Problems are given as warnings and written to `data/data_qc.csv`; they do
 not stop the run.
+
+### model_assessment_SAM.R
+
+Fits SAM to `data/data.stock.rds` with a ready-made model configuration,
+`model.cfg` in `boot/data/sam_config`, read with `loadConf()`. It
+stops when the model has not converged. Then it runs the diagnostics:
+
+- retrospective analysis (`retro_fit.rds`): each peel removes the last 1 to
+  5 years of each fleet, counted from that fleet's own last year. Fleets
+  that ended before the recent years (e.g. a discontinued survey) can be
+  listed in `retro_keep_fleets` to keep all their data
+- leave-one-out, one survey fleet left out at a time (`leaveoneout.rds`)
+- one-observation-ahead residuals (`residuals.rds`)
+- process residuals (`procres.rds`)
+
+The fit is written to `fit.rds`; all files go to `model/assessment`.
+
+### model_forecast_SAM.R
+
+Runs the short-term forecast with `forecast()`, following the ICES MSY
+approach. The reference points and TACs are read from
+`boot/data/advice_config`. The years are counted from the last year of
+catch data:
+
+- intermediate year: status quo F (Fsq), or the TAC when the catch at Fsq
+  is higher than the TAC
+- advice year: one forecast per catch scenario: MSY approach, Fmsy, the
+  FMSY ranges (when given), F = 0, Fpa, Flim, F as in the intermediate year,
+  and SSB at Blim, Bpa and MSY Btrigger (when they can be reached)
+
+The settings (number of simulations, years averaged, recruitment years, F
+range) are at the top of the script. The scenarios are written to
+`forecast.RData`, and a range of F values in the advice year to
+`forecast_F_range.RData`, in `model/forecast`.
+
+### output_assessment_SAM.R
+
+Writes tables (csv) and figures (png) of the data, the SAM fit with its
+diagnostics, and the forecast. The file names start with the part they
+belong to:
+
+- `data_`: the years with data for each fleet (`data_overview.png`) and each
+  data source by age over the years (catch numbers and weights, stock
+  weights, landings fraction, maturity, natural mortality, one figure per
+  survey)
+- `model_`: tables of the summary by year (recruitment, SSB, Fbar and
+  catch with confidence intervals), numbers and F at age, parameters,
+  log-likelihood, survey catchability and Mohn's rho; figures of SSB, Fbar,
+  recruitment, catch, total biomass, stock-recruitment, the fit to each
+  fleet, the parameters and the catchability; and the diagnostics:
+  residuals, process residuals, retrospective analysis and leave-one-out
+- `forecast_`: one table per scenario, the catch options table of the
+  advice, the probability of SSB below Blim and the F range; figures of the
+  first scenario (the basis of the advice) and of the catch and SSB against
+  F
+
+The figures are drawn with the plot functions of the stockassessment
+package. `data_` and `model_` files are written to `output/assessment`,
+`forecast_` files to `output/forecast`. Blim and the TAC are read from
+`boot/data/advice_config`.
+
+### output_FLStock_SAM.R
+
+Converts the SAM fit to FLStock objects (FLR) with `FLfse::SAM2FLStock()`:
+one with the model estimates and one with the input data (observed
+catches). They are saved in `output/FLStock`. The units of the slots are
+set in the script.
+
+### output_SAG_SAM.R
+
+Writes the upload file for the Stock Assessment Graphs database (SAG),
+`output/sag/<stock>_sag_upload.csv`: the stock information and reference
+points from `boot/data/advice_config`, and recruitment, SSB, total biomass,
+Fbar and catches by year. The file is written, not uploaded.
+
+### output_ASD_SAM.R
+
+Writes the catch scenario table for the Advice and Scenarios Database
+(ASD), `output/asd/<stock>_asd_upload.xml`, from
+`forecast_catch_options.csv`. The labels and notes of the table must be completed before it is uploaded.
 
 ## Workflow
 

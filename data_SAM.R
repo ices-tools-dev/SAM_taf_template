@@ -6,41 +6,45 @@
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: sam_data/ (boot/data): cn, cw, dw, lw, lf, sw, mo, nm, pf, pm and
-#         survey, in Lowestoft format
+# Before: sam_data/ or sam_data_example/ (boot/data): cn, cw, dw, lw, lf, sw,
+#         mo, nm, pf, pm and survey, in Lowestoft format
 # After:  catage.csv, wcatch.csv, wdiscards.csv, wlandings.csv, landfrac.csv,
 #         wstock.csv, maturity.csv, natmort.csv, propf.csv, propm.csv,
 #         survey_<name>.csv, data.stock.rds (data)
 
-# taf.boot() copies the files in boot/initial/data/sam_data to
-# boot/data/sam_data. Each data source is read below with read.ices().
-# Change the file names to the stock's own files, and add any processing the
-# stock needs (plus group, SOP correction, splitting a survey, weights) after
-# the data source it changes.
+# taf.boot() copies the files in boot/initial/data to boot/data. Each data
+# source is read below with read.ices(). Add any processing the stock needs
+# (plus group, SOP correction, splitting a survey, weights) after the data
+# source it changes.
 
 library(TAF)
 library(stockassessment)
 
 mkdir("data")
 
-
+# Data folder. TRUE runs the template on the example data (North Sea cod from
+# the SAM package) in boot/data/sam_data_example. FALSE uses the stock's own
+# data in boot/data/sam_data. Both folders use the same file names (cn.dat,
+# cw.dat, ...), so name the stock's files the same way.
+run_example <- TRUE
+data_folder <- if (run_example) "sam_data_example" else "sam_data"
 
 # Catch
-cn <- read.ices(taf.data.path("sam_data", "cn.dat"))  # catch numbers at age
-cw <- read.ices(taf.data.path("sam_data", "cw.dat"))  # catch mean weight
-dw <- read.ices(taf.data.path("sam_data", "dw.dat"))  # discards mean weight
-lw <- read.ices(taf.data.path("sam_data", "lw.dat"))  # landings mean weight
-lf <- read.ices(taf.data.path("sam_data", "lf.dat"))  # landings fraction
+cn <- read.ices(taf.data.path(data_folder, "cn.dat"))  # catch numbers at age
+cw <- read.ices(taf.data.path(data_folder, "cw.dat"))  # catch mean weight
+dw <- read.ices(taf.data.path(data_folder, "dw.dat"))  # discards mean weight
+lw <- read.ices(taf.data.path(data_folder, "lw.dat"))  # landings mean weight
+lf <- read.ices(taf.data.path(data_folder, "lf.dat"))  # landings fraction
 
 # Biology
-sw <- read.ices(taf.data.path("sam_data", "sw.dat"))  # stock mean weight
-mo <- read.ices(taf.data.path("sam_data", "mo.dat"))  # proportion mature
-nm <- read.ices(taf.data.path("sam_data", "nm.dat"))  # natural mortality
-pf <- read.ices(taf.data.path("sam_data", "pf.dat"))  # proportion of F before spawning
-pm <- read.ices(taf.data.path("sam_data", "pm.dat"))  # proportion of M before spawning
+sw <- read.ices(taf.data.path(data_folder, "sw.dat"))  # stock mean weight
+mo <- read.ices(taf.data.path(data_folder, "mo.dat"))  # proportion mature
+nm <- read.ices(taf.data.path(data_folder, "nm.dat"))  # natural mortality
+pf <- read.ices(taf.data.path(data_folder, "pf.dat"))  # proportion of F before spawning
+pm <- read.ices(taf.data.path(data_folder, "pm.dat"))  # proportion of M before spawning
 
 # Surveys: one file with all survey fleets
-surveys <- read.ices(taf.data.path("sam_data", "survey.dat"))
+surveys <- read.ices(taf.data.path(data_folder, "survey.dat"))
 
 # SAM data object
 sam_data <- setup.sam.data(

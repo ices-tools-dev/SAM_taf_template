@@ -7,6 +7,7 @@ reads them one by one with `read.ices()`:
 - biology: `sw`, `mo`, `nm`, `pf`, `pm`
 - surveys: `survey`
 
-If the stock's files have other names, change the names in `data_SAM.R`.
+Use the same file names as in `sam_data_example`, and set
+`run_example <- FALSE` in `data_SAM.R`.
 Then update the `sam_data` entry in `boot/DATA.bib` (year, period, title)
 and run `taf.boot()` and `data.R`.
