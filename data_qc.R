@@ -11,14 +11,20 @@
 # - the year in DATA.bib is the assessment year, the year after the last
 #   year of catch data
 # Problems are given as warnings and written to data/data_qc.csv; they do not
-# stop the run.
+# stop the run. Only the entries in use are checked: the example entries
+# (ending in _example) when run_example is TRUE, the others when it is FALSE.
 
 library(TAF)
 library(stockassessment)
 
 mkdir("data")
 
+# Use the same value as run_example in data_SAM.R
+run_example <- TRUE
+
 bib <- read.bib("boot/DATA.bib")
+is_example <- grepl("_example$", names(bib))
+bib <- bib[is_example == run_example]
 
 # Assessment year: the year after the last year of catch data (not checked
 # when there is no data/catage.csv)
