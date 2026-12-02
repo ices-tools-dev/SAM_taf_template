@@ -8,7 +8,8 @@
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: output/assessment, report/assessment, report/change_in_advice,
+# Before: output/assessment, output/diagnostic_std, report/assessment,
+#         report/change_in_advice,
 #         report/tests/tests.csv
 # After:  report_presentation_example.pptx (report/presentation)
 
@@ -107,34 +108,14 @@ add_table <- function(pres, title, x, fontsize = 10) {
 
 pres <- read_pptx()
 
-# The commit that was run: short hash, author and time, from git. In the
-# ICES workflow the repository is owned by another user than the one
-# running the scripts, so git is told to trust it (safe.directory)
-commit <- suppressWarnings(tryCatch(
-  system2("git", c("-c", "safe.directory='*'", "log", "-1",
-                   "--date=format:'%Y-%m-%d %H:%M'",
-                   "--format='%h by %an, %cd'"),
-          stdout = TRUE, stderr = FALSE),
-  error = function(e) character(0)))
-# If git is not available, the workflow still gives the commit hash
-commit <- if (length(commit) == 1 && nzchar(commit)) {
-  paste("Commit", commit)
-} else if (nzchar(Sys.getenv("GITHUB_SHA"))) {
-  paste("Commit", substr(Sys.getenv("GITHUB_SHA"), 1, 7))
-} else {
-  "Commit: not available"
-}
-
 pres <- add_title(pres, "Example: SAM assessment",
                   paste0("Example presentation of the figures and tables from ",
-                         "the TAF analysis. Change the slides for the stock\n\n",
-                         commit))
+                         "the TAF analysis. Change the slides for the stock"))
 
 # Tests, with the status coloured
 tests <- read.taf("report/tests/tests.csv")
 names(tests) <- c("Group", "Test", "Result", "Status")
-colours <- c(OK = "#1a7f37", WARNING = "#cf222e", "NOT CHECKED" = "#6e7781",
-             "N/A" = "#6e7781")
+colours <- c(OK = "#1a7f37", WARNING = "#cf222e", "NOT CHECKED" = "#6e7781")
 ft <- flextable(tests)
 for (s in names(colours)) {
   ft <- color(ft, i = which(tests$Status == s), j = "Status", color = colours[[s]])
@@ -167,7 +148,7 @@ pres <- add_figure(pres, "F at age", file.path(out, "model_partial_f.png"))
 pres <- add_figure(pres, "Parameters, previous and current",
                    file.path(out, "change_parameters.png"))
 pres <- add_grid(pres, "Fit to the data",
-                 dir(out, pattern = "^model_fit_.*\\.png$", full.names = TRUE))
+                 dir("output/diagnostic_std", pattern = "^fit_.*\\.png$", full.names = TRUE))
 
 # Diagnostics
 pres <- add_section(pres, "Diagnostics")

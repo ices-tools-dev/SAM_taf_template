@@ -1,33 +1,27 @@
 # ====================================================================
 # Assessment output
 #
-# Tables and figures of the input data and the SAM fit with its
-# diagnostics. The file names start with data_ or model_
+# Tables and figures of the input data and the SAM fit. The file names
+# start with data_ or model_. The figures and tables of the diagnostics are
+# made in output_diagnostic_std.R and output_diagnostic_ext.R
 #
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: data/*.csv (data_SAM.R),
-#         fit.rds, retro_fit.rds, leaveoneout.rds, residuals.rds,
-#         procres.rds (model/assessment)
+# Before: data/*.csv (data_SAM.R), fit.rds (model/assessment)
 # After:  data_*.png, model_*.csv, model_*.png (output/assessment)
 
 library(TAF)
 library(stockassessment)
 
 # Functions: save_png(), plot_by_age(), plot_catch_bubbles(),
-# plot_internal_consistency(), plot_at_age(), plot_sd_log(),
-# plot_rec_per_ssb(), plot_selectivity(), plot_sam_parameters()
+# plot_internal_consistency(), plot_at_age()
 source("utilities.R")
 
 mkdir("output/assessment")
 
-# SAM fit and diagnostics, from model_assessment_SAM.R
+# SAM fit, from model_assessment_SAM.R
 fit <- readRDS("model/assessment/fit.rds")
-retro_fit <- readRDS("model/assessment/retro_fit.rds")
-leaveoneout <- readRDS("model/assessment/leaveoneout.rds")
-res <- readRDS("model/assessment/residuals.rds")
-pres <- readRDS("model/assessment/procres.rds")
 
 
 # ====================================================================
@@ -95,22 +89,8 @@ model_parameters <- data.frame(Parameter = rownames(partab), partab,
                                check.names = FALSE)
 model_likelihood <- as.data.frame(modeltable(fit))
 
-# Survey catchability at age, and its standard deviation
-qtab <- qtable(fit)
-model_catchability <- data.frame(Fleet = trimws(rownames(qtab)),
-                                 unclass(qtab)[, ], check.names = FALSE)
-model_catchability_sd <- data.frame(Fleet = trimws(rownames(attr(qtab, "sd"))),
-                                    attr(qtab, "sd"), check.names = FALSE)
-
-# Mohn's rho of the retrospective analysis, lag 0 and lag 1
-model_mohns_rho <- data.frame(lag = c(0, 1),
-                              rbind(mohn(retro_fit, lag = 0),
-                                    mohn(retro_fit, lag = 1)),
-                              check.names = FALSE)
-
 write.taf(c("model_summary", "model_natage", "model_fatage",
-            "model_parameters", "model_likelihood", "model_catchability",
-            "model_catchability_sd", "model_mohns_rho"),
+            "model_parameters", "model_likelihood"),
           dir = "output/assessment")
 
 
@@ -124,57 +104,8 @@ save_png(fbarplot(fit), "model_fbar")
 save_png(recplot(fit), "model_recruitment")
 save_png(catchplot(fit), "model_catch")
 save_png(tsbplot(fit), "model_tsb")
-save_png(srplot(fit), "model_stock_recruitment")
 
-# Uncertainty of the estimates: SD of log recruitment, log SSB and log Fbar
-save_png(plot_sd_log(fit, "logR", "SD of log(recruitment)"), "model_sd_log_recruitment")
-save_png(plot_sd_log(fit, "logssb", "SD of log(SSB)"), "model_sd_log_ssb")
-save_png(plot_sd_log(fit, "logfbar", "SD of log(Fbar)"), "model_sd_log_fbar")
-
-# Recruits per spawner
-save_png(plot_rec_per_ssb(fit), "model_recruits_per_ssb")
-
-# Fishing mortality: F at age over the years (partial F), and the
-# selectivity (F/Fbar at age) by year
+# Fishing mortality: F at age over the years (partial F)
 save_png(plot_at_age(data.frame(Year = as.numeric(rownames(faytable(fit))),
                                 faytable(fit), check.names = FALSE),
                      "F at age"), "model_partial_f")
-save_png(plot_selectivity(fit), "model_selectivity", height = 8)
-
-# Fit to the observations, one figure per fleet
-for (f in seq_along(attr(fit$data, "fleetNames"))) {
-  name <- gsub("[^a-z0-9]+", "_", tolower(trimws(attr(fit$data, "fleetNames")[f])))
-  save_png(fitplot(fit, fleets = f), paste0("model_fit_", name))
-}
-
-# Parameter estimates with confidence intervals, by type (catchability,
-# observation and process SD), labelled with the fleet and ages from the
-# configuration
-save_png(plot_sam_parameters(fit), "model_parameters", width = 10)
-
-
-# ====================================================================
-# Model: diagnostics
-# ====================================================================
-
-# One-observation-ahead residuals and process residuals
-save_png(plot(res), "model_residuals")
-save_png(plot(pres), "model_process_residuals")
-
-# Correlation between the ages of each fleet: as estimated by the model
-# (observation correlation), and from the one-observation-ahead residuals
-# (empirical correlation). They should be alike if the correlation
-# structure of the configuration fits the data
-save_png(corplot(fit), "model_observation_correlation")
-save_png(corplot(res), "model_residual_correlation")
-
-# Retrospective analysis and leave-one-out runs
-save_png(plot(retro_fit), "model_retro", height = 9)
-save_png(plot(leaveoneout), "model_leaveout", height = 9)
-
-# Parameters of the retrospective peels and the fit, labelled with the last
-# data year of each run: the parameters should be stable when years are
-# removed
-peels <- c(unclass(retro_fit), list(fit))
-names(peels) <- paste("data to", sapply(peels, function(x) max(x$data$years)))
-save_png(plot_sam_parameters(peels), "model_parameters_retro", width = 11)

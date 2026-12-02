@@ -1,7 +1,7 @@
 # ====================================================================
 # Utilities
 #
-# Functions used by the output scripts. Sourced at the top of each script
+# Functions used by the model, output and report scripts. Sourced at the top of each script
 # that uses them
 #
 # Distributed under the terms of the MIT

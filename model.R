@@ -2,8 +2,8 @@
 
 # Before: data/data.stock.rds, sam_config/ or sam_config_example/,
 #         advice_config/ or advice_config_example/ (boot/data)
-# After:  fit.rds, retro_fit.rds, leaveoneout.rds, residuals.rds,
-#         procres.rds (model/assessment); forecast.RData,
+# After:  fit.rds, jitter.rds, residuals.rds, procres.rds, retro_fit.rds,
+#         leaveoneout.rds (model/assessment); forecast.RData,
 #         forecast_F_range.RData (model/forecast)
 
 library(TAF)
