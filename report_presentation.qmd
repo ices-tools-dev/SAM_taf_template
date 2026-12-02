@@ -1,0 +1,136 @@
+---
+title: "SAM assessment"
+subtitle: "Figures and tables from the TAF analysis"
+format:
+  revealjs:
+    embed-resources: true
+    slide-number: true
+    theme: default
+    width: 1280
+    height: 800
+    smaller: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+# Rendered by report.R, from the root of the analysis. The figures and
+# tables come from output/assessment and report
+library(TAF)
+library(knitr)
+
+# A slide with a figure, when the file exists
+slide <- function(title, file, height = 650) {
+  if (file.exists(file)) {
+    cat("\n\n## ", title, "\n\n", sep = "")
+    cat("![](", file, "){fig-align=\"center\" height=\"", height, "\"}\n\n",
+        sep = "")
+  }
+}
+
+# A slide with a table
+slide_table <- function(title, x, digits = getOption("digits")) {
+  cat("\n\n## ", title, " {.scrollable}\n\n", sep = "")
+  print(kable(x, digits = digits, row.names = FALSE))
+  cat("\n\n")
+}
+
+# Title of a figure from its file name, e.g. model_fit_ibts_q1_gam.png ->
+# "Fit ibts q1 gam"
+title_from_file <- function(file, prefix) {
+  x <- gsub("_", " ", sub(paste0("^", prefix), "", sub("\\.png$", "", basename(file))))
+  paste0(toupper(substring(x, 1, 1)), substring(x, 2))
+}
+
+out <- "output/assessment"
+```
+
+## Tests {.scrollable}
+
+```{r tests}
+tests <- read.taf("report/tests/tests.csv")
+tests$status <- ifelse(tests$status == "OK",
+                       "<span style='color:#1a7f37;font-weight:bold'>OK</span>",
+                       "<span style='color:#cf222e;font-weight:bold'>WARNING</span>")
+kable(tests, escape = FALSE, col.names = c("Group", "Test", "Result", "Status"))
+```
+
+# Data
+
+```{r data, results = "asis"}
+slide("Data overview", file.path(out, "data_overview.png"))
+slide("Catch numbers at age", file.path(out, "data_catch_numbers_bubbles.png"))
+slide("Catch numbers", file.path(out, "data_catch_numbers.png"))
+slide("Catch mean weight", file.path(out, "data_catch_weight.png"))
+slide("Stock mean weight", file.path(out, "data_stock_weight.png"))
+slide("Landings fraction", file.path(out, "data_landings_fraction.png"))
+slide("Maturity", file.path(out, "data_maturity.png"))
+slide("Natural mortality", file.path(out, "data_natural_mortality.png"))
+for (file in dir(out, pattern = "^data_survey_.*\\.png$", full.names = TRUE)) {
+  slide(paste("Survey", title_from_file(file, "data_survey_")), file)
+}
+```
+
+# Assessment
+
+```{r assessment, results = "asis"}
+slide("Stock summary", "report/assessment/stock_summary.png")
+summary <- read.taf("report/assessment/summary.csv")
+slide_table("Summary, last 10 years",
+            tail(summary[c("Year", "R", "SSB", "Fbar", "TSB", "Catch")], 10))
+slide("Total biomass", file.path(out, "model_tsb.png"))
+slide("Stock-recruitment", file.path(out, "model_stock_recruitment.png"))
+slide("SD of log recruitment", file.path(out, "model_sd_log_recruitment.png"))
+slide("Recruits per spawner", file.path(out, "model_recruits_per_ssb.png"))
+slide("F at age", file.path(out, "model_partial_f.png"))
+slide("Selectivity", file.path(out, "model_selectivity.png"))
+slide("Proportion of total biomass at age", "report/assessment/prop_biomass_at_age.png")
+slide("Proportion of SSB at age", "report/assessment/prop_ssb_at_age.png")
+slide("Parameters", file.path(out, "model_parameters.png"))
+for (file in dir(out, pattern = "^model_fit_.*\\.png$", full.names = TRUE)) {
+  slide(paste("Fit:", title_from_file(file, "model_fit_")), file)
+}
+```
+
+# Diagnostics
+
+```{r diagnostics, results = "asis"}
+slide("One-observation-ahead residuals", file.path(out, "model_residuals.png"))
+slide("Process residuals", file.path(out, "model_process_residuals.png"))
+slide("Correlation between observations", file.path(out, "model_observation_correlation.png"))
+slide("Retrospective analysis", "report/assessment/retro.png")
+slide_table("Mohn's rho", read.taf(file.path(out, "model_mohns_rho.csv")), digits = 3)
+slide("Leave-one-out", "report/assessment/leaveout.png")
+slide_table("Model", read.taf(file.path(out, "model_likelihood.csv")), digits = 2)
+```
+
+# Forecast
+
+```{r forecast, results = "asis"}
+slide_table("Intermediate year", read.taf("report/forecast/intermediate_year.csv"))
+slide_table("Catch options", read.taf("report/forecast/catch_options.csv"))
+for (file in setdiff(dir(out, pattern = "^forecast_.*\\.png$", full.names = TRUE),
+                     file.path(out, "forecast_F_range.png"))) {
+  slide(paste("Basis of the advice:", title_from_file(file, "forecast_")), file)
+}
+slide("Catch and SSB against F", file.path(out, "forecast_F_range.png"))
+```
+
+# Change in advice
+
+```{r change, results = "asis"}
+slide_table("Change in advice", read.taf(file.path(out, "change_in_advice.csv")),
+            digits = 3)
+slide("Stock summary, previous and current", file.path(out, "change_stock_summary.png"))
+slide("Parameters, previous and current", file.path(out, "change_parameters.png"))
+cia <- "report/change_in_advice"
+slide("Forecast assumptions", file.path(cia, "forecast_assumptions.png"))
+slide("Stock weights in the forecast", file.path(cia, "stock_weights.png"))
+slide("Selectivity in the forecast", file.path(cia, "selectivity.png"))
+slide("Stock numbers in the forecast", file.path(cia, "natage.png"))
+slide("Stock numbers, current / previous", file.path(cia, "natage_ratio.png"))
+slide("Stock biomass in the forecast", file.path(cia, "biomass_at_age.png"))
+slide("Stock biomass, current / previous", file.path(cia, "biomass_at_age_ratio.png"))
+```

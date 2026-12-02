@@ -42,7 +42,12 @@ flowchart TD
   C[("<b>data</b><br/>input tables (csv), data.stock.rds,<br/>data_qc.csv")]
   D[("<b>model</b><br/>SAM fit, retrospective,<br/>leave-one-out, residuals,<br/>process residuals, forecast")]
   E[("<b>output</b><br/>data, model and forecast<br/>tables and figures, FLStock,<br/>SAG and ASD upload files,<br/>change in advice")]
-  A --> P0 --> B --> S1 --> C --> M1 --> M2 --> D --> O1 --> O3 --> E
+  R1("report_assessment_SAM.R,<br/>report_forecast_SAM.R,<br/>report_change_in_advice_SAM.R,<br/>report_tests_SAM.R")
+  R2("report_presentation.qmd")
+  F[("<b>report</b><br/>report tables and figures,<br/>tests, presentation")]
+  A --> P0 --> B --> S1 --> C --> M1 --> M2 --> D --> O1 --> O3 --> E --> R1 --> R2 --> F
+  D --> R1
+  C -.-> R1
   B -.-> O1
   B -.-> O3
   C --> S2
@@ -53,10 +58,12 @@ flowchart TD
   classDef data fill:#bcd4f0,stroke:#6f95c4,color:#1f2933
   classDef model fill:#b6e0d6,stroke:#5fa596,color:#1f2933
   classDef output fill:#c8e6b5,stroke:#7cad62,color:#1f2933
+  classDef report fill:#f0dcb4,stroke:#c49a52,color:#1f2933
   class A,B boot
   class C data
   class D model
   class E output
+  class F report
 ```
 
 Cylinders are data (folder names in bold), rounded boxes are the scripts
@@ -64,7 +71,10 @@ that read and write them. `data.R` runs `data_SAM.R` and then `data_qc.R`;
 `model.R` runs `model_assessment_SAM.R` and then `model_forecast_SAM.R`;
 `output.R` runs `output_assessment_SAM.R`, `output_forecast_SAM.R`,
 `output_change_in_advice_SAM.R`, `output_FLStock_SAM.R`,
-`output_SAG_SAM.R` and `output_ASD_SAM.R`.
+`output_SAG_SAM.R` and `output_ASD_SAM.R`; `report.R` runs
+`report_assessment_SAM.R`, `report_forecast_SAM.R`,
+`report_change_in_advice_SAM.R` and `report_tests_SAM.R`, and renders
+`report_presentation.qmd`.
 
 ## Running
 
@@ -81,7 +91,9 @@ source.all()
 
 This installs the R packages that the scripts use and that are missing,
 from CRAN or the r-universes above, copies the data to `boot/data` and runs
-the scripts.
+the scripts. The presentation is rendered with Quarto
+(<https://quarto.org>), which must be installed; set `render_presentation`
+in `report.R` to `FALSE` to skip it.
 
 ## Scripts
 
@@ -223,6 +235,47 @@ Writes the catch scenario table for the Advice and Scenarios Database
 (ASD), `output/asd/<stock>_asd_upload.xml`, from
 `forecast_catch_options.csv`. The labels and notes of the table must be completed before it is uploaded.
 
+### report_assessment_SAM.R
+
+Writes the tables of the fit rounded for the report to `report/assessment`
+(`summary.csv`, `natage.csv`, `fatage.csv`, `parameters.csv`), and the
+figures that combine the model results: the stock summary (catch,
+recruitment, Fbar and SSB), the retrospective analysis with Mohn's rho
+(lag 1 for recruitment and Fbar, lag 0 for SSB), the leave-one-out runs and
+the proportion at age of the total biomass and of SSB.
+
+### report_forecast_SAM.R
+
+Writes the catch options table rounded for the report, and the
+assumptions of the intermediate year, to `report/forecast`.
+
+### report_change_in_advice_SAM.R
+
+Writes the figures of the change from last year's forecast of the basis of
+the advice to this year's to `report/change_in_advice`: the forecast
+assumptions (SSB, Fbar, catch and recruitment), and the stock weights,
+selectivity, numbers and biomass at age in the years of the forecasts, with
+the ratio current / previous of the numbers and biomass.
+
+### report_tests_SAM.R
+
+Writes `report/tests/tests.csv`: one row per test with the result and the
+status (OK or WARNING). The tests are the data checks of `data_qc.R`; SAM
+converged, the largest gradient and the Hessian; the retrospective peels
+and leave-one-out runs converged, and Mohn's rho of SSB and Fbar within the
+limits; the catch of the basis of the advice and the probability of SSB
+below Blim; and the SAG and ASD upload files written. The limits are set at
+the top of the script.
+
+### report_presentation.qmd
+
+A Quarto presentation (revealjs) of the figures and tables in
+`output/assessment` and `report`: the tests on the second slide, then the
+data, the assessment, the diagnostics, the forecast and the change in
+advice. Rendered by `report.R` to
+`report/presentation/report_presentation.html`, a single file with the
+figures embedded.
+
 ## Workflow
 
 `.github/workflows/qc.yml` runs the ICES quality checks and the TAF
@@ -236,3 +289,4 @@ scripts on GitHub. It is started by hand under Actions.
   <https://doi.org/10.1016/j.fishres.2014.01.014>
 - ggplot2, for the parameter figures. Wickham H (2016). ggplot2: Elegant
   Graphics for Data Analysis. Springer-Verlag New York.
+- quarto and knitr, for the presentation. Quarto: <https://quarto.org>.

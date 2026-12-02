@@ -10,3 +10,7 @@
 .Rhistory
 .Rproj.user
 .Ruserdata
+
+# Quarto, if the presentation is not moved to report/presentation
+/report_presentation.html
+/report_presentation_files

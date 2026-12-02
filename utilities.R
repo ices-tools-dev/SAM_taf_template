@@ -199,3 +199,29 @@ advice_values <- function(forecast) {
                        tab[advice.yr, "fbar:median"],
                        tab[advice.yrp1, "ssb:median"]))
 }
+
+# Numbers, F, selectivity, stock weights and biomass at age in each year of
+# a forecast (median of the simulations). The stock weights are those of
+# the year when there are data, else the average over the years of the
+# forecast (ave.years)
+forecast_at_age <- function(forecast, label) {
+  fit <- attr(forecast, "fit")
+  args <- attr(forecast, "forecast_arguments")
+  ages <- fit$conf$minAge:fit$conf$maxAge
+  n_ages <- length(ages)
+  sw <- fit$data$stockMeanWeight
+  sw_ave <- colMeans(sw[rownames(sw) %in% args$ave.years, , drop = FALSE])
+  # F states of the catch fleet: the F at age is the state given by the key
+  key_f <- fit$conf$keyLogFsta[which(fit$data$fleetTypes == 0)[1], ]
+  fbar_ages <- ages >= fit$conf$fbarRange[1] & ages <= fit$conf$fbarRange[2]
+  do.call(rbind, lapply(forecast, function(x) {
+    N <- exp(apply(x$sim[, 1:n_ages, drop = FALSE], 2, median))
+    logF <- x$sim[, n_ages + key_f + 1, drop = FALSE]
+    F <- ifelse(key_f < 0, 0, apply(exp(logF), 2, median))
+    year <- as.character(x$year)
+    w <- if (year %in% rownames(sw)) sw[year, ] else sw_ave
+    data.frame(assessment = label, Year = x$year, Age = ages, N = N, F = F,
+               selectivity = F / mean(F[fbar_ages]), stock_weight = w,
+               biomass = N * w)
+  }))
+}
