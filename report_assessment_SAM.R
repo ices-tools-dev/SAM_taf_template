@@ -16,27 +16,19 @@ source('./boot/software/utils/correlation plot.r')  # possibly group all the plo
 mkdir("report/assessment")
 
 # load fit
-load("model/assessment/fit.rds", verbose = TRUE)
 fit <- readRDS ("model/assessment/fit.rds")
 # load retro
-load("model/assessment/retro_fit.rds", verbose = TRUE)
 RETRO <- readRDS ("model/assessment/retro_fit.rds")
 
 # leave one out runs
-load("model/assessment/leaveoneout.RData")
 LO <- readRDS ("model/assessment/leaveoneout.rds")
 
 # load residuals
-load("model/assessment/residuals.RData")
 RES <-  readRDS ("model/assessment/residuals.rds")
 
 # load process residuals                                                                
-load("model/assessment/processresiduals.RData")
 RESP <-  readRDS ("model/assessment/processresiduals.rds")                      # was missing
 
-
-#load data
-load("model/assessment/data.RData")                                             # not needed
 
 #define colours
 colours<- palette.colors(palette="Okabe_Ito")
