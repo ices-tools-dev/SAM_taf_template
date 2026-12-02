@@ -15,7 +15,9 @@
 library(TAF)
 library(stockassessment)
 
-# Functions: save_png(), plot_by_age(), plot_sam_parameters()
+# Functions: save_png(), plot_by_age(), plot_catch_bubbles(),
+# plot_at_age(), plot_sd_log_rec(), plot_rec_per_ssb(), plot_selectivity(),
+# plot_sam_parameters()
 source("utilities.R")
 
 mkdir("output/assessment")
@@ -37,6 +39,7 @@ save_png(dataplot(fit), "data_overview")
 
 # Each data source by age over the years, from the tables of data_SAM.R
 save_png(plot_by_age("catage.csv", "Catch numbers"), "data_catch_numbers")
+save_png(plot_catch_bubbles("catage.csv"), "data_catch_numbers_bubbles")
 save_png(plot_by_age("wcatch.csv", "Catch mean weight"), "data_catch_weight")
 save_png(plot_by_age("wstock.csv", "Stock mean weight"), "data_stock_weight")
 save_png(plot_by_age("landfrac.csv", "Landings fraction"), "data_landings_fraction")
@@ -112,6 +115,18 @@ save_png(catchplot(fit), "model_catch")
 save_png(tsbplot(fit), "model_tsb")
 save_png(srplot(fit), "model_stock_recruitment")
 
+# Recruitment: the uncertainty of the estimates (SD of log recruitment) and
+# recruits per spawner
+save_png(plot_sd_log_rec(fit), "model_sd_log_recruitment")
+save_png(plot_rec_per_ssb(fit), "model_recruits_per_ssb")
+
+# Fishing mortality: F at age over the years (partial F), and the
+# selectivity (F/Fbar at age) by year
+save_png(plot_at_age(data.frame(Year = as.numeric(rownames(faytable(fit))),
+                                faytable(fit), check.names = FALSE),
+                     "F at age"), "model_partial_f")
+save_png(plot_selectivity(fit), "model_selectivity", height = 8)
+
 # Fit to the observations, one figure per fleet
 for (f in seq_along(attr(fit$data, "fleetNames"))) {
   name <- gsub("[^a-z0-9]+", "_", tolower(trimws(attr(fit$data, "fleetNames")[f])))
@@ -131,6 +146,9 @@ save_png(plot_sam_parameters(fit), "model_parameters", width = 10)
 # One-observation-ahead residuals and process residuals
 save_png(plot(res), "model_residuals")
 save_png(plot(pres), "model_process_residuals")
+
+# Correlation between the observations of each fleet, by age
+save_png(corplot(fit), "model_observation_correlation")
 
 # Retrospective analysis and leave-one-out runs
 save_png(plot(retro_fit), "model_retro", height = 9)

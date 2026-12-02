@@ -22,14 +22,67 @@ save_png <- function(plot, name, dir = "output/assessment", width = 8,
   if (inherits(plot, "ggplot")) print(plot) else plot
 }
 
-# One data table by age over the years, from the tables of data_SAM.R (a
-# Year column, then one column per age)
-plot_by_age <- function(file, ylab, main = ylab) {
-  x <- read.taf(file.path("data", file))
+# A table by age over the years: a Year column, then one column per age
+plot_at_age <- function(x, ylab, main = ylab) {
   matplot(x$Year, x[-1], type = "l", lty = 1, col = seq_along(x[-1]),
           xlab = "Year", ylab = ylab, main = main)
   legend("topright", legend = names(x)[-1], col = seq_along(x[-1]), lty = 1,
          title = "Age", bty = "n", cex = 0.7)
+}
+
+# One of the tables of data_SAM.R by age over the years
+plot_by_age <- function(file, ylab, main = ylab) {
+  plot_at_age(read.taf(file.path("data", file)), ylab, main)
+}
+
+# Catch numbers at age as bubbles, the area proportional to the catch
+plot_catch_bubbles <- function(file = "catage.csv") {
+  x <- read.taf(file.path("data", file))
+  cn <- as.matrix(x[-1])
+  symbols(rep(x$Year, ncol(cn)), rep(as.numeric(colnames(cn)), each = nrow(cn)),
+          circles = sqrt(as.vector(cn) / max(cn, na.rm = TRUE)), inches = 0.12,
+          bg = adjustcolor("steelblue", 0.5), fg = "steelblue",
+          xlab = "Year", ylab = "Age", main = "Catch numbers at age")
+}
+
+
+# ====================================================================
+# Model figures
+# ====================================================================
+
+# Standard deviation of log recruitment by year: the uncertainty of the
+# recruitment estimates, which increases in the last years
+plot_sd_log_rec <- function(fit) {
+  sd <- fit$sdrep$sd[names(fit$sdrep$value) == "logR"][seq_len(fit$data$noYears)]
+  plot(fit$data$years, sd, pch = 16, ylim = c(0, max(sd)), xlab = "Year",
+       ylab = "SD of log(recruitment)")
+}
+
+# Recruits per spawner, ln(R/SSB), by year
+plot_rec_per_ssb <- function(fit) {
+  rec <- rectable(fit)[, "Estimate"]
+  ssb <- ssbtable(fit)[, "Estimate"]
+  plot(as.numeric(names(rec)), log(rec / ssb), type = "b", xlab = "Year",
+       ylab = paste0("ln(R/SSB), R at age ", fit$conf$minAge))
+}
+
+# Selectivity: F at age divided by Fbar, by year. The years are split in
+# up to 9 panels, one line per year
+plot_selectivity <- function(fit) {
+  sel <- faytable(fit) / fbartable(fit)[, "Estimate"]
+  sel[is.na(sel)] <- 0
+  ages <- as.numeric(colnames(sel))
+  years <- rownames(sel)
+  groups <- split(years, ceiling(seq_along(years) / ceiling(length(years) / 9)))
+  par(mfrow = c(3, 3), mar = c(2, 2, 1, 1), oma = c(3, 3, 0, 0))
+  for (g in groups) {
+    matplot(ages, t(sel[g, , drop = FALSE]), type = "l", lty = 1,
+            col = seq_along(g), ylim = c(0, max(sel)), xlab = "", ylab = "")
+    legend("topleft", legend = g, col = seq_along(g), lty = 1, bty = "n",
+           cex = 0.7)
+  }
+  mtext("Age", 1, outer = TRUE, line = 1)
+  mtext("F/Fbar", 2, outer = TRUE, line = 1)
 }
 
 

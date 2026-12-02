@@ -149,16 +149,19 @@ Writes tables (csv) and figures (png) of the data and the SAM fit with its
 diagnostics to `output/assessment`. The file names start with the part they
 belong to:
 
-- `data_`: the years with data for each fleet (`data_overview.png`) and each
+- `data_`: the years with data for each fleet (`data_overview.png`), each
   data source by age over the years (catch numbers and weights, stock
   weights, landings fraction, maturity, natural mortality, one figure per
-  survey)
+  survey) and the catch numbers at age as bubbles
 - `model_`: tables of the summary by year (recruitment, SSB, Fbar and
   catch with confidence intervals), numbers and F at age, parameters,
   log-likelihood, survey catchability and Mohn's rho; figures of SSB, Fbar,
-  recruitment, catch, total biomass, stock-recruitment, the fit to each
-  fleet and the parameters; and the diagnostics:
-  residuals, process residuals, retrospective analysis and leave-one-out
+  recruitment, catch, total biomass, stock-recruitment, the SD of log
+  recruitment, recruits per spawner (ln(R/SSB)), F at age (partial F), the
+  selectivity (F/Fbar at age) by year, the fit to each fleet and the
+  parameters; and the diagnostics: residuals, process residuals, the
+  correlation between the observations, retrospective analysis and
+  leave-one-out
 
 The figures are drawn with the plot functions of the stockassessment
 package, except the parameter figure (`model_parameters.png`): the
@@ -193,8 +196,10 @@ and `forecast_old.rds` from `boot/data/previous_assessment`, and writes the
 
 ### utilities.R
 
-The functions used by the output scripts: `save_png()`, `plot_by_age()`,
-the parameter table and figure (`sam_parameters()`,
+The functions used by the output scripts: `save_png()`, the data and model
+figures (`plot_at_age()`, `plot_by_age()`, `plot_catch_bubbles()`,
+`plot_sd_log_rec()`, `plot_rec_per_ssb()`, `plot_selectivity()`), the
+parameter table and figure (`sam_parameters()`,
 `plot_sam_parameters()`) and the tables of the change in advice. The
 scripts that use them source the file at the top.
 
