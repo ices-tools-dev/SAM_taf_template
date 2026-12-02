@@ -1,45 +1,9 @@
 @Misc{sam_data,
-  originator  = {WGNSSK},
-  year        = {2026},
-  title       = {Example data: plaice in Division 7.d (ple.27.7d), catch, biology and surveys (UK BTS, FR GFS) in Lowestoft format},
-  period      = {1980-2025},
+  originator  = {Working group, e.g. WGNSSK},
+  year        = {Assessment year, e.g. 2026},
+  title       = {Catch, biology and survey data for stock.code in Lowestoft format},
+  period      = {First and last year of the data, e.g. 1980-2025},
   access      = {Public},
   source      = {folder},
-  description = {Replace with your own files. Either the files SAM reads directly (cn, cw, dw, lw, lf, sw, mo, nm, pf, pm, survey) or landings and discards separately (ln, lw, la, dn, dw, sw, mo, nm, pf, pm, tun), as .dat or .txt},
-}
-
-@Misc{sam_config,
-  originator  = {WGNSSK},
-  year        = {2026},
-  title       = {SAM model configuration for the example data},
-  access      = {Public},
-  source      = {folder},
-  description = {Optional: model.cfg, as written by stockassessment::saveConf. Without it, model_assessment_SAM.R uses the default configuration from defcon},
-}
-
-@Misc{stock_info.csv,
-  originator  = {WGNSSK},
-  year        = {2026},
-  title       = {Stock information for the SAG upload: stock code, assessment year, contact, category, model, units},
-  access      = {Public},
-  source      = {file},
-  description = {Replace with the stock's own information. The contact is a placeholder},
-}
-
-@Misc{reference_points.csv,
-  originator  = {WGNSSK},
-  year        = {2026},
-  title       = {PLACEHOLDER reference points (Fmsy, Fmsy_lw, Fmsy_up, Fpa, Flim, Blim, Bpa, MSYBtrigger)},
-  access      = {Public},
-  source      = {file},
-  description = {Example values to make the forecast run; NOT the ICES reference points for ple.27.7d. Replace with the stock's reference points},
-}
-
-@Misc{tac.csv,
-  originator  = {WGNSSK},
-  year        = {2026},
-  title       = {PLACEHOLDER TAC by year},
-  access      = {Public},
-  source      = {file},
-  description = {Example values; NOT the TAC for ple.27.7d. The TAC of the intermediate year caps its catch in the forecast. Replace with the stock's TACs},
+  description = {Lowestoft files read by data_SAM.R: cn, cw, dw, lw, lf, sw, mo, nm, pf, pm and survey. List the files and their periods here},
 }
