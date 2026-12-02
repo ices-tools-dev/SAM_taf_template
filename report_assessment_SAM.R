@@ -44,11 +44,13 @@ colours<- palette.colors(palette="Okabe_Ito")
 
 ###############################################################################################################
 ####### model parameter plots
+###############################################################################################################
+
 
 #   SAM model run paramteres
 fits<-list()
 fits[[1]]<-fit
-names(fits)[1] <- "Mac assessment"
+names(fits)[1] <- "my assessment"
 
 png('report/assessment/SAMparameters.png',  width=3000, height=2500, res=400)
 plotParams(fits)
@@ -93,30 +95,29 @@ my.plotcorr(cor,upper.panel = c( "number"),main=flNames[fleet])
 dev.off()
 }
 
+
+
+###############################################################################################################
+####### plot residuals
 ###############################################################################################################
 
-#plot results
-#biomass proportions at age
 
-png('report/assessment/totalbiomass at age prop.png',  width=3000, height=2500, res=400)
-par(mfrow=c(1,1),mar = c(4,4,1,1))
-barplot(prop.table(t(fit$data$stockMeanWeight*ntable(fit)),margin=2),xlab="Year",ylab="Proportion Total stock biomass at age", space=0,legend=T,col=colours[1:dim(sw)[2]], args.legend = list(x = "topleft"))
+# observation residuals
+taf.png("report/assessment/Obs Residuals",width=1300,height=1300)
+plot(RES)
 dev.off()
 
-png('report/assessment/SSB at age prop.png',  width=3000, height=2500, res=400)
-par(mfrow=c(1,1),mar = c(4,4,1,1))
-barplot(prop.table(t(fit$data$stockMeanWeight*fit$data$propMat*ntable(fit)),margin=2),ylab="Proportion SSB at age", xlab="Year",space=0,legend=T,col=colours[1:dim(sw)[2]], args.legend = list(x = "topleft"))
+# empirical between-age correlations by fleet, using residuals 
+taf.png("report/assessment/Cor Residuals",width=1300,height=1300)
+corplot(RES)
 dev.off()
 
-
-# stock summary
-taf.png("report/assessment/Stocksummary", width=2200, height=1500)
-par(mfrow=c(2,2),mar = c(4,4,1,1))
-catchplot(fit,xlab="Year",las=0)
-recplot(fit,xlab="Year",las=0,drop=1,addCI=TRUE)
-fbarplot(fit,xlab="Year",partial=F,addCI=TRUE)
-ssbplot(fit,addCI=T,xlab="Year", las=0)
-dev.off()
+# observed vs predicted values for each fleet
+for(f in 1:fit$data$noFleets){
+  taf.png(paste("report/assessment/Fleet_",f,"_observed_predicted_fleet_",f,sep=""))
+  stockassessment::fitplot(fit, fleets=f)
+  dev.off()
+}
 
 #process residuals
 attr(RESP, 'fleetNames')[[2]]<- c("Joint sample residuals log(F)") 
@@ -124,17 +125,37 @@ taf.png("report/assessment/Process Residuals",width=1600,height=1500)
 plot(RESP)
 dev.off()
 
-#observation residuals
-taf.png("report/assessment/Obs Residuals",width=1300,height=1300)
-plot(RES)
+
+
+###############################################################################################################
+####### assessment uncertainty
+###############################################################################################################
+
+
+
+ # SD in log(R)
+taf.png("report/assessment/sdR")
+idx <- names(fit$sdrep$value) == "logR"
+sdLogR<-fit$sdrep$sd[idx]
+plot(fit$data$years,sdLogR[1:fit$data$noYears], ylim = c(0, max(sdLogR[1:fit$data$noYears], na.rm = TRUE) * 1.05),xlab="Year",ylab="sdLogR", pch=16,type="b")
 dev.off()
 
-#observed vs predicted values for each fleet
-for(f in 1:fit$data$noFleets){
-  taf.png(paste("report/assessment/Fleet_",f,"_observed_predicted_fleet_",f,sep=""))
-  stockassessment::fitplot(fit, fleets=f)
-  dev.off()
-}
+taf.png("report/assessment/sdSSB")
+idx <- names(fit$sdrep$value) == "logssb"
+sdLogSSB<-fit$sdrep$sd[idx]
+plot(fit$data$years,sdLogSSB[1:fit$data$noYears], ylim = c(0, max(sdLogSSB[1:fit$data$noYears], na.rm = TRUE) * 1.05),xlab="Year",ylab="sdLogSSB", pch=16,type="b")
+dev.off()
+
+taf.png("report/assessment/sdF")
+idx <- names(fit$sdrep$value) == "logfbar"
+sdLogF<-fit$sdrep$sd[idx]
+plot(fit$data$years,sdLogF[1:fit$data$noYears], ylim=c(0,0.5),xlab="Year",ylab="sdLogF", pch=16,type="b")
+dev.off()
+
+
+###############################################################################################################
+####### leave one out and retros
+###############################################################################################################
 
 # leave one out runs
 taf.png("report/assessment/Leaveoneout", width=2200, height=1500)
@@ -161,17 +182,46 @@ ssbplot(RETRO,xlab="Year", las=0, drop=0)
 legend("topright", legend=round(mlag0[2],3), bty="n")
 dev.off()
 
+
+###############################################################################################################
+# assessment output
+###############################################################################################################
+
+# TSB proportions at age
+
+png('report/assessment/totalbiomass at age prop.png',  width=3000, height=2500, res=400)
+par(mfrow=c(1,1),mar = c(4,4,1,1))
+barplot(prop.table(t(fit$data$stockMeanWeight*ntable(fit)),margin=2),xlab="Year",ylab="Proportion Total stock biomass at age", space=0,legend=T,col=colours[1:dim(ntable(fit))[2]], args.legend = list(x = "topleft"))
+dev.off()
+
+
+# Proportion SSB at age
+Z<- fit$data$propM * fit$data$natMor  +  fit$data$propF[,,1] * faytable(fit)         # mortality occuring before spawning
+
+png('report/assessment/SSB at age prop.png',  width=3000, height=2500, res=400)
+par(mfrow=c(1,1),mar = c(4,4,1,1))
+barplot(prop.table(t(fit$data$stockMeanWeight*fit$data$propMat*ntable(fit)*exp(-Z)),margin=2),ylab="Proportion SSB at age", xlab="Year",space=0,legend=T,col=colours[1:dim(ntable(fit))[2]], args.legend = list(x = "topleft"))
+dev.off()
+
+
+# stock summary
+taf.png("report/assessment/Stocksummary", width=2200, height=1500)
+par(mfrow=c(2,2),mar = c(4,4,1,1))
+catchplot(fit,xlab="Year",las=0)
+recplot(fit,xlab="Year",las=0,drop=1,addCI=TRUE)
+fbarplot(fit,xlab="Year",partial=F,addCI=TRUE)
+ssbplot(fit,addCI=T,xlab="Year", las=0)
+dev.off()
+
+
+
+
 #spanwing stock recruit realtionship
 taf.png("report/assessment/SR")
 srplot(fit)
 dev.off()
 
-# SD in log(R)
-taf.png("report/assessment/sdR")
-idx <- names(fit$sdrep$value) == "logR"
-sdLogR<-fit$sdrep$sd[idx]
-plot(fit$data$years,sdLogR[1:fit$data$noYears], ylim=c(0,0.5),xlab="Year",ylab="sdLogR", pch=16)
-dev.off()
+
 
 # plot recruits/SSB
 
