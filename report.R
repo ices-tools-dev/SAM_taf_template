@@ -4,7 +4,8 @@
 #         output/asd, data/data_qc.csv
 # After:  report/assessment, report/forecast, report/change_in_advice:
 #         tables (csv) and figures (png); report/tests/tests.csv;
-#         report/presentation/report_presentation.html
+#         report/tests/github_comparison.csv;
+#         report/presentation/report_presentation_example.pptx
 
 library(TAF)
 
@@ -15,16 +16,14 @@ source("report_assessment_SAM.R")
 source("report_forecast_SAM.R")
 source("report_change_in_advice_SAM.R")
 
-# Tests of the data, the model and the upload files, shown on the second
-# slide of the presentation
+# Compare the files of this run with the last run published on GitHub
+# (the taf-docker-results branch written by the ICES workflow)
+source("report_compare_github.R")
+
+# Tests of the data, the model, the upload files and the comparison with
+# GitHub, shown on the second slide of the presentation
 source("report_tests_SAM.R")
 
-# Presentation of the figures and tables, rendered with Quarto
-# (https://quarto.org). Set to FALSE if Quarto is not installed
-render_presentation <- TRUE
-if (render_presentation) {
-  mkdir("report/presentation")
-  quarto::quarto_render("report_presentation.qmd")
-  file.copy("report_presentation.html", "report/presentation", overwrite = TRUE)
-  unlink("report_presentation.html")
-}
+# Example presentation of the figures and tables (PowerPoint). Change the
+# slides in report_presentation_example.R for the stock
+source("report_presentation_example.R")

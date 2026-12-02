@@ -42,8 +42,8 @@ flowchart TD
   C[("<b>data</b><br/>input tables (csv), data.stock.rds,<br/>data_qc.csv")]
   D[("<b>model</b><br/>SAM fit, retrospective,<br/>leave-one-out, residuals,<br/>process residuals, forecast")]
   E[("<b>output</b><br/>data, model and forecast<br/>tables and figures, FLStock,<br/>SAG and ASD upload files<br/>and their DATSU checks,<br/>change in advice")]
-  R1("report_assessment_SAM.R,<br/>report_forecast_SAM.R,<br/>report_change_in_advice_SAM.R,<br/>report_tests_SAM.R")
-  R2("report_presentation.qmd")
+  R1("report_assessment_SAM.R,<br/>report_forecast_SAM.R,<br/>report_change_in_advice_SAM.R,<br/>report_compare_github.R,<br/>report_tests_SAM.R")
+  R2("report_presentation_example.R")
   F[("<b>report</b><br/>report tables and figures,<br/>tests, presentation")]
   A --> P0 --> B --> S1 --> C --> M1 --> M2 --> D --> O1 --> O3 --> E --> R1 --> R2 --> F
   D --> R1
@@ -73,8 +73,8 @@ that read and write them. `data.R` runs `data_SAM.R` and then `data_qc.R`;
 `output_change_in_advice_SAM.R`, `output_FLStock_SAM.R`,
 `output_SAG_SAM.R`, `output_ASD_SAM.R` and `output_qc.R`; `report.R` runs
 `report_assessment_SAM.R`, `report_forecast_SAM.R`,
-`report_change_in_advice_SAM.R` and `report_tests_SAM.R`, and renders
-`report_presentation.qmd`.
+`report_change_in_advice_SAM.R`, `report_compare_github.R` and
+`report_tests_SAM.R`, and then `report_presentation_example.R`.
 
 ## Running
 
@@ -91,9 +91,7 @@ source.all()
 
 This installs the R packages that the scripts use and that are missing,
 from CRAN or the r-universes above, copies the data to `boot/data` and runs
-the scripts. The presentation is rendered with Quarto
-(<https://quarto.org>), which must be installed; set `render_presentation`
-in `report.R` to `FALSE` to skip it.
+the scripts.
 
 ## Scripts
 
@@ -267,6 +265,21 @@ assumptions (SSB, Fbar, catch and recruitment), and the stock weights,
 selectivity, numbers and biomass at age in the years of the forecasts, with
 the ratio current / previous of the numbers and biomass.
 
+### report_compare_github.R
+
+Compares the files of this run with the last run published on GitHub: the
+results the ICES workflow (`.github/workflows/qc.yml`) writes to the
+`taf-docker-results` branch, in the folder `taf-results`. When the workflow
+runs, the branch still holds the previous run, so the comparison shows what
+has changed since then; run locally, it shows whether the local run gives
+the same results as the last run on GitHub. The csv files in `data`,
+`model`, `output` and `report` are compared (numbers within a relative
+tolerance of 1e-6, text identical), the other files only by whether they
+exist in both. Writes `report/tests/github_comparison.csv`: identical,
+different (and in which column), new (only in this run), missing (only on
+GitHub) or not compared, for each file. The branch is downloaded as a zip
+file; if it cannot be downloaded, the comparison is not checked.
+
 ### report_tests_SAM.R
 
 Writes `report/tests/tests.csv`: one row per test with the result and the
@@ -274,17 +287,22 @@ status (OK, WARNING or NOT CHECKED). The tests are the data checks of
 `data_qc.R` (one test for all DATA.bib entries); SAM converged, the largest
 gradient and the Hessian; and whether the SAG and ASD upload files pass the
 checks ICES runs when they are uploaded (DATSU, from `output_qc.R`), so
-they are ready to be sent. The limits are set at
+they are ready to be sent; and whether the results match the last run on
+GitHub (from `report_compare_github.R`). The limits are set at
 the top of the script.
 
-### report_presentation.qmd
+### report_presentation_example.R
 
-A Quarto presentation (revealjs) of the figures and tables in
-`output/assessment` and `report`: the tests on the second slide, then the
-data, the assessment, the diagnostics, the forecast and the change in
-advice. Rendered by `report.R` to
-`report/presentation/report_presentation.html`, a single file with the
-figures embedded.
+An example PowerPoint presentation of the figures and tables in
+`output/assessment` and `report`, made with officer and flextable, to be
+changed for the stock: the tests on the second slide; all input data on one
+slide; the stock summary, F at age, the parameters of this year's and last
+year's assessment and the fit to the data; the retrospective analysis and
+leave-one-out runs; and the forecast, as the change from last year's to
+this year's. Written to
+`report/presentation/report_presentation_example.pptx`. officer and
+flextable only need R, so the presentation is also made in the ICES
+workflow.
 
 ## Workflow
 
@@ -299,5 +317,5 @@ scripts on GitHub. It is started by hand under Actions.
   <https://doi.org/10.1016/j.fishres.2014.01.014>
 - ggplot2, for the parameter figures. Wickham H (2016). ggplot2: Elegant
   Graphics for Data Analysis. Springer-Verlag New York.
-- quarto and knitr, for the presentation. Quarto: <https://quarto.org>.
+- officer and flextable, for the presentation.
 - icesDatsuQC and icesDatsu, for the DATSU checks of the upload files.

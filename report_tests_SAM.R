@@ -10,7 +10,8 @@
 # ====================================================================
 
 # Before: data/data_qc.csv (data_qc.R), model/assessment/fit.rds,
-#         output/qc/datsu_checks.csv (output_qc.R)
+#         output/qc/datsu_checks.csv (output_qc.R),
+#         report/tests/github_comparison.csv (report_compare_github.R)
 # After:  tests.csv (report/tests)
 
 library(TAF)
@@ -61,6 +62,23 @@ for (i in seq_len(nrow(datsu))) {
            datsu$status[i],
            if (grepl("^not checked", datsu$status[i])) NA
            else datsu$status[i] == "passed")
+}
+
+# Comparison with the last run on GitHub: the csv files are identical (within
+# the tolerance), and no files are new or missing. The files that differ
+# are in report/tests/github_comparison.csv
+comparison <- read.taf("report/tests/github_comparison.csv")
+if (all(is.na(comparison$file))) {
+  add_test("GitHub", "Results match the last run on GitHub",
+           comparison$status[1], NA)
+} else {
+  n <- function(pattern) sum(grepl(pattern, comparison$status))
+  csv <- grepl("\\.csv$", comparison$file) & !comparison$status %in% c("new", "missing")
+  add_test("GitHub", "Results match the last run on GitHub",
+           paste0(sum(comparison$status[csv] == "identical"), " of ", sum(csv),
+                  " csv files identical, ", n("^different"), " different, ",
+                  n("^new$"), " new, ", n("^missing$"), " missing"),
+           n("^different") + n("^new$") + n("^missing$") == 0)
 }
 
 write.taf(tests, dir = "report/tests", quote = TRUE)
