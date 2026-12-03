@@ -463,14 +463,6 @@ write_page(
                  "both forecasts share points to the cause of the change in",
                  "the advice.")),
 
-  figure(file.path(std, "plausibility_parameters.png"),
-         "Parameters of this year's and last year's assessment",
-         paste("The parameter estimates with 95% confidence intervals of both",
-               "assessments (also in the standard diagnostics). A parameter",
-               "that has changed, or whose uncertainty has changed, from one",
-               "year to the next can explain a change in the assessment and in",
-               "the advice.")),
-
   figure(file.path(cia, "forecast_assumptions.png"), "Forecast assumptions",
          paste("SSB, Fbar, catch and recruitment in the years of last year's",
                "and this year's forecast, by type of year (data year,",

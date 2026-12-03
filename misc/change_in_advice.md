@@ -24,12 +24,6 @@ Catch and Fbar in the advice year, and SSB the year after, from the basis of the
 
 Median recruitment, SSB, Fbar and catch in the years of both forecasts, with the change in %. A large change in a year both forecasts share points to the cause of the change in the advice.
 
-### Parameters of this year's and last year's assessment
-
-![Parameters of this year's and last year's assessment](figures/diagnostic_std/plausibility_parameters.png)
-
-The parameter estimates with 95% confidence intervals of both assessments (also in the standard diagnostics). A parameter that has changed, or whose uncertainty has changed, from one year to the next can explain a change in the assessment and in the advice.
-
 ### Forecast assumptions
 
 ![Forecast assumptions](figures/change_in_advice/forecast_assumptions.png)
