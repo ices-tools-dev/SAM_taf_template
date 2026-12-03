@@ -11,6 +11,21 @@ code, the working group and the stock name.
 The template is built step by step. It now has the data, model
 (assessment and forecast) and output steps; the report step follows.
 
+## Results pages
+
+Pages with the figures and a description of how to read them, made by
+`report_pages_SAM.R`:
+
+- [Stock summary](https://github.com/ices-tools-dev/SAM_taf_template/blob/taf-docker-results/taf-results/report/pages/stock_summary.md)
+- [Standard diagnostics](https://github.com/ices-tools-dev/SAM_taf_template/blob/taf-docker-results/taf-results/report/pages/diagnostic_std.md)
+- [Extra diagnostics](https://github.com/ices-tools-dev/SAM_taf_template/blob/taf-docker-results/taf-results/report/pages/diagnostic_ext.md)
+
+The links go to the `taf-docker-results` branch, where the ICES workflow
+writes its results, so they show the last run of the workflow and work
+after it has run once. In a local run the pages are in `report/pages`.
+In a copy of the template, change `ices-tools-dev/SAM_taf_template` in
+the links to the new repository.
+
 ## Using your own data
 
 1. Put the stock's Lowestoft files in `boot/initial/data/sam_data`, named
