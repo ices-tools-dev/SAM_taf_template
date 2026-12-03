@@ -28,6 +28,7 @@ at the workshop that use the same or a similar figure:
 - [Stock summary](misc/stock_summary.md)
 - [Standard diagnostics](misc/diagnostic_std.md)
 - [Extra diagnostics](misc/diagnostic_ext.md)
+- [Change in advice](misc/change_in_advice.md)
 
 The pages and figures are static and committed in `misc`, so they can be
 read without running the ICES workflow. They are not part of the TAF

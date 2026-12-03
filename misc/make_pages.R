@@ -6,6 +6,8 @@
 #   - stock_summary.md: the stock summary from report_assessment_SAM.R
 #   - diagnostic_std.md: the standard diagnostics (output_diagnostic_std.R)
 #   - diagnostic_ext.md: the extra diagnostics (output_diagnostic_ext.R)
+#   - change_in_advice.md: the change in advice from last year
+#     (output_change_in_advice_SAM.R, report_change_in_advice_SAM.R)
 # The pages are static documentation of the template: the figures are
 # copied to misc/figures from a local run, and committed with the pages.
 # This script is not part of the TAF analysis. To update the pages, run the
@@ -18,9 +20,11 @@
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: report/assessment, output/diagnostic_std, output/diagnostic_ext,
+# Before: report/assessment, report/change_in_advice, output/assessment,
+#         output/diagnostic_std, output/diagnostic_ext,
 #         model/assessment/jitter.rds (when run)
-# After:  stock_summary.md, diagnostic_std.md, diagnostic_ext.md (misc),
+# After:  stock_summary.md, diagnostic_std.md, diagnostic_ext.md,
+#         change_in_advice.md (misc),
 #         figures/ (misc)
 
 library(TAF)
@@ -31,6 +35,7 @@ mkdir(file.path(dir, "figures"))
 
 std <- "output/diagnostic_std"
 ext <- "output/diagnostic_ext"
+cia <- "report/change_in_advice"
 
 # Number of jitter refits, when the jitter was run
 jitter_file <- "model/assessment/jitter.rds"
@@ -81,12 +86,14 @@ figures <- function(folder, pattern, title, text, exclude = NULL,
 }
 
 # A csv file as a Markdown table, with a title and a description, when the
-# file exists. Numbers are rounded to 3 significant digits
+# file exists. Numbers that are not whole numbers (e.g. years) are rounded
+# to 3 significant digits
 md_table <- function(file, title, text, rows = NULL, used = NULL) {
   if (!file.exists(file)) return(character(0))
   x <- read.taf(file, check.names = FALSE)
   if (!is.null(rows)) x <- x[rows(x), , drop = FALSE]
-  x[sapply(x, is.numeric)] <- lapply(x[sapply(x, is.numeric)], signif, digits = 3)
+  decimal <- sapply(x, function(v) is.numeric(v) && any(v != round(v), na.rm = TRUE))
+  x[decimal] <- lapply(x[decimal], signif, digits = 3)
   lines <- c(paste("|", paste(names(x), collapse = " | "), "|"),
              paste("|", paste(rep("---", ncol(x)), collapse = " | "), "|"),
              apply(x, 1, function(r) paste("|", paste(trimws(r), collapse = " | "), "|")))
@@ -104,9 +111,12 @@ note <- c(
         "the stocks at the workshop that look at the same data or results, in",
         "this or another layout (a figure or a table)."))
 
-# Write a page: a title, the note, an introduction and the sections
+# Write a page: a title, the note, an introduction and the sections. A
+# page without "Used by" lines gets only the first line of the note
 write_page <- function(name, title, intro, ...) {
-  writeLines(c(paste("#", title), "", note, "", intro, "", ...),
+  sections <- c(...)
+  page_note <- if (any(grepl("^\\*Used by", sections))) note else note[1]
+  writeLines(c(paste("#", title), "", page_note, "", intro, "", sections),
              file.path(dir, paste0(name, ".md")))
 }
 
@@ -425,4 +435,75 @@ write_page(
                "strongly on that survey, or that the survey conflicts with the",
                "other data."),
          used = c(her, mac, had))
+)
+
+
+# ====================================================================
+# Change in advice
+# ====================================================================
+
+write_page(
+  "change_in_advice", "Change in advice",
+  paste("The change from last year's forecast of the basis of the advice to",
+        "this year's, from output_change_in_advice_SAM.R (tables) and",
+        "report_change_in_advice_SAM.R (figures). Last year's advice year is",
+        "this year's intermediate year, so the figures show how the",
+        "assumptions for the same years have changed, and explain the change",
+        "in the advice."),
+
+  md_table("output/assessment/change_in_advice.csv", "Change in advice",
+           paste("Catch and Fbar in the advice year, and SSB the year after,",
+                 "from the basis of the advice of last year (previous) and this",
+                 "year (current), with the change in %.")),
+
+  md_table("output/assessment/change_forecast.csv",
+           "Forecast of last year and this year",
+           paste("Median recruitment, SSB, Fbar and catch in the years of both",
+                 "forecasts, with the change in %. A large change in a year",
+                 "both forecasts share points to the cause of the change in",
+                 "the advice.")),
+
+  figure(file.path(std, "plausibility_parameters.png"),
+         "Parameters of this year's and last year's assessment",
+         paste("The parameter estimates with 95% confidence intervals of both",
+               "assessments (also in the standard diagnostics). A parameter",
+               "that has changed, or whose uncertainty has changed, from one",
+               "year to the next can explain a change in the assessment and in",
+               "the advice.")),
+
+  figure(file.path(cia, "forecast_assumptions.png"), "Forecast assumptions",
+         paste("SSB, Fbar, catch and recruitment in the years of last year's",
+               "and this year's forecast, by type of year (data year,",
+               "intermediate year, advice year, year after). Look at which",
+               "quantities have changed in the years both forecasts share, e.g.",
+               "a lower SSB in the intermediate year or a different",
+               "recruitment assumption.")),
+
+  figure(file.path(cia, "stock_weights.png"), "Stock mean weight at age",
+         paste("The stock weights at age used in the years of each forecast.",
+               "Lower weights give a lower SSB and catch for the same numbers.")),
+
+  figure(file.path(cia, "selectivity.png"), "Selectivity at age",
+         paste("F/Fbar at age in the years of each forecast. A change in",
+               "selectivity changes the catch for the same Fbar, and the yield",
+               "per recruit.")),
+
+  figure(file.path(cia, "natage.png"), "Stock numbers at age",
+         paste("The numbers at age in the years of each forecast. Look for",
+               "year classes that are estimated higher or lower than last year,",
+               "which often explain most of the change in the advice.")),
+
+  figure(file.path(cia, "natage_ratio.png"), "Stock numbers at age: ratio",
+         paste("This year's numbers at age divided by last year's, in the years",
+               "both forecasts share. Blue: higher this year, red: lower. A",
+               "diagonal of the same colour is a year class that has been",
+               "revised.")),
+
+  figure(file.path(cia, "biomass_at_age.png"), "Stock biomass at age",
+         paste("The biomass at age (numbers times stock weight) in the years of",
+               "each forecast: the combined effect of the numbers and the",
+               "weights.")),
+
+  figure(file.path(cia, "biomass_at_age_ratio.png"), "Stock biomass at age: ratio",
+         "As for the numbers at age, for the biomass at age.")
 )
