@@ -1,0 +1,8 @@
+"group","test","result","status"
+"Model","SAM converged","relative convergence (4)","OK"
+"Model","Largest gradient below 0.001","4.07e-11","OK"
+"Model","Hessian positive definite","TRUE","OK"
+"Model","Jitter refits reach the same optimum","jitter not run (run_jitter = FALSE)","NOT CHECKED"
+"Upload files","SAG file passes the ICES upload checks, stock information (AA)","not checked: The number of columns in the data file does not match the number of fields in the dataset","NOT CHECKED"
+"Upload files","SAG file passes the ICES upload checks, summary by year (AF)","passed","OK"
+"Upload files","ASD file passes the ICES upload checks","not checked: no DATSU dataset","NOT CHECKED"

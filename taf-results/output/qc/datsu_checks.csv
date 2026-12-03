@@ -1,0 +1,4 @@
+"upload","file","dataset","record","status"
+"SAG","cod.27.47d20_sag_upload.csv",126,"AA","not checked: The number of columns in the data file does not match the number of fields in the dataset"
+"SAG","cod.27.47d20_sag_upload.csv",126,"AF","passed"
+"ASD","cod.27.47d20_asd_upload.xml",NA,NA,"not checked: no DATSU dataset"

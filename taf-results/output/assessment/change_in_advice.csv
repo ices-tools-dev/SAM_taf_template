@@ -1,0 +1,4 @@
+"quantity","basis_previous","year_previous","value_previous","basis_current","year_current","value_current","change_pct"
+"catch","MSY_approach",2015,27725,"MSY_approach",2016,36172,30.4670874661858
+"fbar","MSY_approach",2015,0.19,"MSY_approach",2016,0.19,0
+"ssb","MSY_approach",2016,200009,"MSY_approach",2017,243369,21.6790244439

@@ -1,0 +1,26 @@
+{
+  "repository": "ices-tools-dev_SAM_taf_template",
+  "timestamp": "2026-12-03T11:34:41",
+  "taf_version": "4.4.0",
+  "qctaf_version": "2026.5.23",
+  "github_sha": "af878ce24dfb4d50a0701365455b67e8a6f3b325",
+  "github_run_id": "47087327560",
+  "dependencies": {
+    "requested": ["FLCore", "flextable", "FLfse", "ggplot2", "icesASD", "icesDatsu", "icesDatsuQC", "icesSAG", "officer", "stockassessment", "TAF"],
+    "missing": ["FLfse", "icesASD", "icesDatsu", "icesDatsuQC", "icesSAG", "stockassessment"],
+    "installed": ["FLfse", "icesASD", "icesDatsu", "icesDatsuQC", "icesSAG", "stockassessment"],
+    "failed": []
+  },
+  "boot_passed": true,
+  "runs_passed": true,
+  "script_status": {
+    "utilities.R": true,
+    "data.R": true,
+    "model.R": true,
+    "output.R": true,
+    "report.R": true
+  },
+  "collected_directories": ["boot/data", "data", "model", "output", "report"],
+  "results_directory": "taf-results",
+  "passed": true
+}

@@ -1,0 +1,2 @@
+StockCode,AssessmentYear,ContactPerson,StockCategory,ModelType,ModelName,Purpose,CatchesLandingsUnits,RecruitmentUnits,StockSizeUnits,ConfidenceIntervalDefinition
+cod.27.47d20,2015,assessor@example.org,1,A,SAM,Advice,t,NE3,t,95%
