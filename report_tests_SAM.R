@@ -38,15 +38,17 @@ add_test("Model", paste("Largest gradient below", max_gradient),
 add_test("Model", "Hessian positive definite", fit$sdrep$pdHess,
          fit$sdrep$pdHess)
 
-# Model stability: the jitter refits from output_diagnostic_std.R reach the
-# same optimum as the fit. Not checked when the jitter was not run
+# Model stability: the jitter refits reach the same optimum as the fit
+# (largest change in log-likelihood below 1e-3, from SAM's jitter summary
+# in output_diagnostic_std.R). Not checked when the jitter was not run
 # (run_jitter in model_assessment_SAM.R)
 jitter_file <- "output/diagnostic_std/convergence_jitter.csv"
 if (file.exists(jitter_file)) {
   jitter <- read.taf(jitter_file)
+  loglik_delta <- jitter$max_abs_delta[jitter$quantity == "logLik"]
   add_test("Model", "Jitter refits reach the same optimum",
-           paste(sum(jitter$same_optimum), "of", nrow(jitter), "refits"),
-           all(jitter$same_optimum))
+           paste("largest change in log-likelihood", signif(loglik_delta, 3)),
+           loglik_delta < 1e-3)
 } else {
   add_test("Model", "Jitter refits reach the same optimum",
            "jitter not run (run_jitter = FALSE)", NA)

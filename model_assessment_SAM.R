@@ -50,13 +50,16 @@ print(fit$opt$message)
 if (fit$opt$convergence != 0) stop("SAM did not converge")
 saveRDS(fit, "model/assessment/fit.rds")
 
-# Model stability (jitter): refit the model from 10 random starting
-# values; the seed makes the run reproducible. The refits take time, so
-# they only run when run_jitter is TRUE
+# Model stability (jitter): refit the model jitter_runs times from
+# starting values changed at random (normal noise with SD jitter_sd on the
+# parameters); the seed makes the run reproducible. The refits take time,
+# so they only run when run_jitter is TRUE
 run_jitter <- FALSE
+jitter_runs <- 10
+jitter_sd <- 0.25
 if (run_jitter) {
   set.seed(1)
-  jitter <- jit(fit)
+  jitter <- jit(fit, nojit = jitter_runs, sd = jitter_sd)
   saveRDS(jitter, "model/assessment/jitter.rds")
 }
 

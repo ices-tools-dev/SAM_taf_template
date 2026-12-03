@@ -18,7 +18,8 @@
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: report/assessment, output/diagnostic_std, output/diagnostic_ext
+# Before: report/assessment, output/diagnostic_std, output/diagnostic_ext,
+#         model/assessment/jitter.rds (when run)
 # After:  stock_summary.md, diagnostic_std.md, diagnostic_ext.md (misc),
 #         figures/ (misc)
 
@@ -30,6 +31,10 @@ mkdir(file.path(dir, "figures"))
 
 std <- "output/diagnostic_std"
 ext <- "output/diagnostic_ext"
+
+# Number of jitter refits, when the jitter was run
+jitter_file <- "model/assessment/jitter.rds"
+jitter_runs <- if (file.exists(jitter_file)) length(readRDS(jitter_file)) else NA
 
 # Stocks at the workshop
 her <- "NSS herring (her.27.1-24a514a)"
@@ -162,19 +167,19 @@ write_page(
               "used to compare configurations fitted to the same data."),
          used = character(0)),
 
-  figure(file.path(std, "convergence_jitter_loglik.png"), "Jitter: log-likelihood",
-         paste("The model refitted from starting values changed at random. Each",
-               "point is the log-likelihood of a refit minus that of the fit, and",
-               "all points should be at 0: the refits reach the same optimum. A",
-               "point above 0 means a better optimum was found, so the fit is a",
-               "local optimum. Points below 0 mean the model is sensitive to the",
-               "starting values."),
-         used = c(her, had)),
-
-  figure(file.path(std, "convergence_jitter.png"), "Jitter: SSB, Fbar and recruitment",
-         paste("SSB, Fbar and recruitment of the refits on top of the fit. The",
-               "lines should lie on top of each other."),
-         used = c(her, had)),
+  md_table(file.path(std, "convergence_jitter.csv"),
+           "Jitter: refits from random starting values",
+           paste0("The model refitted ", jitter_runs, " times from starting ",
+                  "values changed at random (jitter_runs and jitter_sd in ",
+                  "model_assessment_SAM.R). The table is SAM's summary of the ",
+                  "jitter, print(jit(fit)): for each parameter group, SSB, Fbar, ",
+                  "recruitment, catch and the log-likelihood, the largest ",
+                  "absolute difference between the refits and the fit. Small ",
+                  "differences mean the refits reach the same optimum. ",
+                  "Parameters that are not estimated in the configuration ",
+                  "(e.g. logFScaleMSY, splinePenalty) are changed by the jitter ",
+                  "but not used, and can be ignored."),
+           used = c(her, had)),
 
   "## 2. Plausibility", "",
 

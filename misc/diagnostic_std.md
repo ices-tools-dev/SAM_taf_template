@@ -18,19 +18,28 @@ The optimiser should have converged (converged TRUE, message 'relative convergen
 
 *Used by: none of the stocks at the workshop*
 
-### Jitter: log-likelihood
+### Jitter: refits from random starting values
 
-![Jitter: log-likelihood](figures/diagnostic_std/convergence_jitter_loglik.png)
+| quantity | max_abs_delta |
+| --- | --- |
+| logFpar | 4.00e-15 |
+| logSdLogFsta | 2.73e-14 |
+| logSdLogN | 1.82e-14 |
+| logSdLogObs | 9.02e-14 |
+| itrans_rho | 8.53e-14 |
+| logScale | 5.01e-15 |
+| logFScaleMSY | 4.36e-01 |
+| implicitFunctionDelta | 4.37e-01 |
+| splinePenalty | 5.47e-01 |
+| logF | 5.25e-11 |
+| logN | 4.19e-11 |
+| ssb | 3.67e-06 |
+| fbar | 2.76e-12 |
+| rec | 8.28e-06 |
+| catch | 1.60e-06 |
+| logLik | 1.54e-10 |
 
-The model refitted from starting values changed at random. Each point is the log-likelihood of a refit minus that of the fit, and all points should be at 0: the refits reach the same optimum. A point above 0 means a better optimum was found, so the fit is a local optimum. Points below 0 mean the model is sensitive to the starting values.
-
-*Used by: NSS herring (her.27.1-24a514a), North Sea haddock (had.27.46a20)*
-
-### Jitter: SSB, Fbar and recruitment
-
-![Jitter: SSB, Fbar and recruitment](figures/diagnostic_std/convergence_jitter.png)
-
-SSB, Fbar and recruitment of the refits on top of the fit. The lines should lie on top of each other.
+The model refitted 10 times from starting values changed at random (jitter_runs and jitter_sd in model_assessment_SAM.R). The table is SAM's summary of the jitter, print(jit(fit)): for each parameter group, SSB, Fbar, recruitment, catch and the log-likelihood, the largest absolute difference between the refits and the fit. Small differences mean the refits reach the same optimum. Parameters that are not estimated in the configuration (e.g. logFScaleMSY, splinePenalty) are changed by the jitter but not used, and can be ignored.
 
 *Used by: NSS herring (her.27.1-24a514a), North Sea haddock (had.27.46a20)*
 

@@ -43,10 +43,6 @@ source("config.R")
 previous_folder <- if (run_example) "previous_assessment_example" else "previous_assessment"
 fit_old <- readRDS(taf.data.path(previous_folder, "fit_old.rds"))
 
-# A jitter refit has reached the same optimum when its log-likelihood is
-# within jitter_tolerance of the fit
-jitter_tolerance <- 1e-3
-
 
 # ====================================================================
 # 1. Convergence and model stability
@@ -65,37 +61,16 @@ convergence <- data.frame(
 write.taf(convergence, dir = dir)
 
 # Stability (jitter), when it was run in model_assessment_SAM.R
-# (run_jitter): the refits from starting values changed at random should
-# reach the same optimum (log-likelihood) and give the same SSB, Fbar and
-# recruitment
+# (run_jitter): SAM's summary of the refits from starting values changed
+# at random, print(jitter). For each parameter group, SSB, Fbar,
+# recruitment, catch and the log-likelihood: the largest absolute
+# difference between the refits and the fit
 if (file.exists("model/assessment/jitter.rds")) {
   jitter <- readRDS("model/assessment/jitter.rds")
-  max_rel_diff <- function(a, b) max(abs(a[, 1] / b[, 1] - 1))
-  convergence_jitter <- data.frame(
-    run = seq_along(jitter),
-    converged = sapply(jitter, function(x) x$opt$convergence == 0),
-    logLik = sapply(jitter, function(x) as.numeric(logLik(x))),
-    logLik_diff = sapply(jitter, function(x) as.numeric(logLik(x) - logLik(fit))),
-    ssb_max_rel_diff = sapply(jitter, function(x) max_rel_diff(ssbtable(x), ssbtable(fit))),
-    fbar_max_rel_diff = sapply(jitter, function(x) max_rel_diff(fbartable(x), fbartable(fit))),
-    rec_max_rel_diff = sapply(jitter, function(x) max_rel_diff(rectable(x), rectable(fit))))
-  convergence_jitter$same_optimum <- convergence_jitter$converged &
-    abs(convergence_jitter$logLik_diff) < jitter_tolerance
+  capture.output(jitter_summary <- print(jitter))
+  convergence_jitter <- data.frame(quantity = rownames(jitter_summary),
+                                   max_abs_delta = jitter_summary[, 1])
   write.taf(convergence_jitter, dir = dir)
-
-  # Log-likelihood of each refit relative to the fit (0 is the same optimum),
-  # and SSB, Fbar and recruitment of the refits on top of the fit
-  save_png({
-    plot(convergence_jitter$run, convergence_jitter$logLik_diff, pch = 16,
-         xlab = "Jitter run", ylab = "Log-likelihood - log-likelihood of the fit")
-    abline(h = 0, lty = 2)
-  }, "convergence_jitter_loglik", dir = dir)
-  save_png({
-    par(mfrow = c(3, 1), mar = c(5, 6, 1, 1), mgp = c(4, 1, 0))
-    ssbplot(jitter)
-    fbarplot(jitter)
-    recplot(jitter)
-  }, "convergence_jitter", dir = dir, height = 9)
 }
 
 

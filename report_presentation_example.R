@@ -141,9 +141,11 @@ round_table <- function(x) {
 pres <- add_section(pres, "Convergence and model stability")
 pres <- add_table(pres, "Convergence",
                   round_table(read.taf(file.path(std, "convergence.csv"))))
-pres <- add_grid(pres, "Jitter: refits from random starting values",
-                 file.path(std, c("convergence_jitter.png",
-                                  "convergence_jitter_loglik.png")), ncol = 2)
+jitter_file <- file.path(std, "convergence_jitter.csv")
+if (file.exists(jitter_file)) {
+  pres <- add_table(pres, "Jitter: refits from random starting values",
+                    round_table(read.taf(jitter_file)))
+}
 
 # 2. Plausibility
 pres <- add_section(pres, "Plausibility")
