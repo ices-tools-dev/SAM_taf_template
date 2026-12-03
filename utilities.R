@@ -118,6 +118,57 @@ plot_selectivity <- function(fit) {
   mtext("F/Fbar", 2, outer = TRUE, line = 1)
 }
 
+# Correlation between the ages of each fleet as estimated by the model,
+# from the covariance of the observations (fit$rep$obsCov). One matrix per
+# fleet with more than one age, named by the fleet, with the ages as names
+obs_correlation <- function(fit) {
+  out <- lapply(seq_along(fit$rep$obsCov), function(f) {
+    x <- fit$rep$obsCov[[f]]
+    if (is.null(dim(x)) || nrow(x) < 2) return(NULL)
+    r <- cov2cor(x)
+    ages <- fit$data$minAgePerFleet[f]:fit$data$maxAgePerFleet[f]
+    if (length(ages) == nrow(r)) dimnames(r) <- list(ages, ages)
+    r
+  })
+  names(out) <- attr(fit$data, "fleetNames")[seq_along(out)]
+  Filter(Negate(is.null), out)
+}
+
+# Empirical correlation between the ages of each fleet, from the
+# one-observation-ahead residuals (residuals(fit)). Same form as
+# obs_correlation()
+res_correlation <- function(res) {
+  x <- data.frame(year = res$year, fleet = res$fleet, age = res$age,
+                  residual = res$residual)
+  out <- lapply(split(x, x$fleet), function(d) {
+    wide <- tapply(d$residual, list(d$year, d$age), mean)
+    if (ncol(wide) < 2) return(NULL)
+    cor(wide, use = "pairwise.complete.obs")
+  })
+  names(out) <- attr(res, "fleetNames")[as.numeric(names(out))]
+  Filter(Negate(is.null), out)
+}
+
+# Correlation matrices (from obs_correlation() or res_correlation()), one
+# panel per fleet, coloured from -1 (blue) to 1 (red) with the
+# correlation written in each cell
+plot_correlation <- function(cors) {
+  n <- length(cors)
+  par(mfrow = c(ceiling(n / 2), min(n, 2)), mar = c(4, 4, 2, 1))
+  col <- colorRampPalette(c("#2166ac", "white", "#b2182b"))(41)
+  for (fleet in names(cors)) {
+    r <- cors[[fleet]]
+    k <- nrow(r)
+    ages <- rownames(r)
+    image(1:k, 1:k, r[, k:1], zlim = c(-1, 1), col = col, axes = FALSE,
+          xlab = "Age", ylab = "Age", main = fleet)
+    axis(1, at = 1:k, labels = ages)
+    axis(2, at = 1:k, labels = rev(ages), las = 1)
+    text(rep(1:k, each = k), rep(k:1, k), sprintf("%.2f", t(r)), cex = 0.8)
+    box()
+  }
+}
+
 
 # ====================================================================
 # Model parameters

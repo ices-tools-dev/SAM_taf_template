@@ -21,18 +21,18 @@ own data.
 
 ## Results pages
 
-Pages with the figures and a description of how to read them, made by
-`report_pages_SAM.R`:
+Pages with example figures from a local run of the template on the
+example data, a description of how to read each figure, and the stocks
+at the workshop that use the same or a similar figure:
 
-- [Stock summary](https://github.com/ices-tools-dev/SAM_taf_template/blob/taf-docker-results/taf-results/report/pages/stock_summary.md)
-- [Standard diagnostics](https://github.com/ices-tools-dev/SAM_taf_template/blob/taf-docker-results/taf-results/report/pages/diagnostic_std.md)
-- [Extra diagnostics](https://github.com/ices-tools-dev/SAM_taf_template/blob/taf-docker-results/taf-results/report/pages/diagnostic_ext.md)
+- [Stock summary](misc/stock_summary.md)
+- [Standard diagnostics](misc/diagnostic_std.md)
+- [Extra diagnostics](misc/diagnostic_ext.md)
 
-The links go to the `taf-docker-results` branch, where the ICES workflow
-writes its results, so they show the last run of the workflow and work
-after it has run once. In a local run the pages are in `report/pages`.
-In a copy of the template, change `ices-tools-dev/SAM_taf_template` in
-the links to the new repository.
+The pages and figures are static and committed in `misc`, so they can be
+read without running the ICES workflow. They are not part of the TAF
+analysis: to update them, run the whole analysis locally, then run
+`source("misc/make_pages.R")` from the root folder.
 
 ## Comments from the workshop
 
@@ -51,5 +51,4 @@ the links to the new repository.
   TAF project.
 - **Diagnostics.** This branch adds several diagnostic tools: standard
   diagnostics every assessment should have, and extra diagnostics for the
-  stock. They are shown in the [results pages](#results-pages) once the
-  ICES workflow has run for this repository.
+  stock. They are shown in the [results pages](#results-pages).
