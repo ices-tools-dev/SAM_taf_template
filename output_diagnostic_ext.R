@@ -20,8 +20,7 @@ library(stockassessment)
 
 # Functions: save_png(), plot_by_age(), plot_catch_bubbles(),
 # plot_internal_consistency(), plot_at_age(), plot_sd_log(),
-# plot_rec_per_ssb(), obs_correlation(), res_correlation(),
-# plot_correlation()
+# plot_rec_per_ssb(), obs_correlation(), plot_correlation()
 source("utilities.R")
 
 dir <- "output/diagnostic_ext"
@@ -165,15 +164,14 @@ save_png(plot_rec_per_ssb(fit), "model_recruits_per_ssb", dir = dir)
 
 # Correlation between the ages of each fleet: as estimated by the model
 # (observation correlation), and from the one-observation-ahead residuals
-# (empirical correlation), with the correlation written in each cell.
+# (empirical correlation). The model correlation has the correlation
+# written in each cell; the residual correlation is SAM's corplot().
 # Look for: whether they are alike. If the residuals are correlated where
 # the model is not, consider another correlation structure of the
-# observations (obsCorStruct in the configuration). corplot(fit) and
-# corplot(res) show the same as ellipses
+# observations (obsCorStruct in the configuration)
 save_png(plot_correlation(obs_correlation(fit)),
          "model_observation_correlation", dir = dir, width = 8, height = 8)
-save_png(plot_correlation(res_correlation(res)),
-         "model_residual_correlation", dir = dir, width = 8, height = 8)
+save_png(corplot(res), "model_residual_correlation", dir = dir)
 
 # Leave-one-out: the model refitted with one survey fleet left out at a
 # time.

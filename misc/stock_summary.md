@@ -2,7 +2,7 @@
 
 > These pages are a suggestion from the workshop: an ensemble of figures and diagnostics used in several assessments.
 >
-> The figures are examples from a local run of the template on the example data (North Sea cod). "Used by" lists the stocks at the workshop that make the same or a similar figure.
+> The figures are examples from a local run of the template on the example data (North Sea cod). They show what the assessors look at, even if the layout of their own figures differs. "Used by" lists the stocks at the workshop that look at the same data or results, in this or another layout (a figure or a table).
 
 The results of the SAM assessment, from report_assessment_SAM.R.
 

@@ -2,7 +2,7 @@
 
 > These pages are a suggestion from the workshop: an ensemble of figures and diagnostics used in several assessments.
 >
-> The figures are examples from a local run of the template on the example data (North Sea cod). "Used by" lists the stocks at the workshop that make the same or a similar figure.
+> The figures are examples from a local run of the template on the example data (North Sea cod). They show what the assessors look at, even if the layout of their own figures differs. "Used by" lists the stocks at the workshop that look at the same data or results, in this or another layout (a figure or a table).
 
 Figures of the input data and the SAM fit that are not part of the standard diagnostics, from output_diagnostic_ext.R.
 
@@ -22,7 +22,7 @@ The years with data for each fleet. Look for gaps, fleets that start or end, and
 
 One line per age. Strong year classes show as peaks that move one age up each year. A sudden change in all ages at once is often a change in sampling or reporting rather than in the stock.
 
-*Used by: NEA mackerel (mac.27.nea), North Sea haddock (had.27.46a20)*
+*Used by: NSS herring (her.27.1-24a514a), NEA mackerel (mac.27.nea), North Sea haddock (had.27.46a20)*
 
 ### Catch numbers at age, by cohort
 
@@ -30,7 +30,7 @@ One line per age. Strong year classes show as peaks that move one age up each ye
 
 Bubbles with lines along the cohorts. Large bubbles that follow a cohort line are a strong year class tracked through the ages. Bubbles that are out of line with their cohort can be ageing or sampling errors.
 
-*Used by: NSS herring (her.27.1-24a514a), NEA mackerel (mac.27.nea)*
+*Used by: NSS herring (her.27.1-24a514a), NEA mackerel (mac.27.nea), North Sea haddock (had.27.46a20)*
 
 ### Catch mean weight at age
 
@@ -168,7 +168,7 @@ As for SSB, for recruitment. The last years of recruitment are often revised the
 
 As for SSB, for the model catch. The points are the observed catch, which should be within the confidence interval.
 
-*Used by: NSS herring (her.27.1-24a514a)*
+*Used by: none of the stocks at the workshop*
 
 ### Total biomass, this year's and last year's assessment
 
@@ -176,7 +176,7 @@ As for SSB, for the model catch. The points are the observed catch, which should
 
 As for SSB, for the total biomass.
 
-*Used by: NSS herring (her.27.1-24a514a)*
+*Used by: none of the stocks at the workshop*
 
 ### SD of log(recruitment)
 
@@ -216,7 +216,7 @@ Recruitment against SSB, labelled by year. Look for whether recruitment is lower
 
 F at age over the years. Which ages are fished hardest, and changes in the pattern over time (e.g. a change in the fishery or gear).
 
-*Used by: NEA mackerel (mac.27.nea), North Sea haddock (had.27.46a20)*
+*Used by: NSS herring (her.27.1-24a514a), NEA mackerel (mac.27.nea), North Sea haddock (had.27.46a20)*
 
 ### Recruits per spawner
 
@@ -238,7 +238,7 @@ The correlation between the observations of the ages of each fleet, as estimated
 
 ![Correlation between ages: residuals](figures/diagnostic_ext/model_residual_correlation.png)
 
-The empirical correlation between the one-observation-ahead residuals of the ages of each fleet. It should look like the model correlation above. If the residuals are correlated where the model is not, consider another correlation structure of the observations (obsCorStruct in the configuration).
+The empirical correlation between the one-observation-ahead residuals of the ages of each fleet, from SAM's corplot(). It should look like the model correlation above. If the residuals are correlated where the model is not, consider another correlation structure of the observations (obsCorStruct in the configuration).
 
 *Used by: NEA mackerel (mac.27.nea)*
 

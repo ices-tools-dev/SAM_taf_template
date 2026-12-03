@@ -2,7 +2,7 @@
 
 > These pages are a suggestion from the workshop: an ensemble of figures and diagnostics used in several assessments.
 >
-> The figures are examples from a local run of the template on the example data (North Sea cod). "Used by" lists the stocks at the workshop that make the same or a similar figure.
+> The figures are examples from a local run of the template on the example data (North Sea cod). They show what the assessors look at, even if the layout of their own figures differs. "Used by" lists the stocks at the workshop that look at the same data or results, in this or another layout (a figure or a table).
 
 The diagnostics every assessment must have, from output_diagnostic_std.R, in four parts: convergence and model stability, plausibility, goodness of fit, and retrospective pattern.
 
@@ -16,7 +16,7 @@ The diagnostics every assessment must have, from output_diagnostic_std.R, in fou
 
 The optimiser should have converged (converged TRUE, message 'relative convergence'), the largest gradient of the parameters should be close to zero (below 1e-3), and the Hessian should be positive definite (pd_hessian TRUE). If not, the estimates and their uncertainty cannot be trusted. log(L), #par and AIC are used to compare configurations fitted to the same data.
 
-*Used by: none of the stocks at the workshop*
+*Used by: NSS herring (her.27.1-24a514a), NEA mackerel (mac.27.nea), North Sea haddock (had.27.46a20)*
 
 ### Jitter: refits from random starting values
 

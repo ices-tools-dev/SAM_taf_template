@@ -134,23 +134,7 @@ obs_correlation <- function(fit) {
   Filter(Negate(is.null), out)
 }
 
-# Empirical correlation between the ages of each fleet, from the
-# one-observation-ahead residuals (residuals(fit)). Same form as
-# obs_correlation()
-res_correlation <- function(res) {
-  x <- data.frame(year = res$year, fleet = res$fleet, age = res$age,
-                  residual = res$residual)
-  out <- lapply(split(x, x$fleet), function(d) {
-    wide <- tapply(d$residual, list(d$year, d$age), mean)
-    if (ncol(wide) < 2) return(NULL)
-    cor(wide, use = "pairwise.complete.obs")
-  })
-  names(out) <- attr(res, "fleetNames")[as.numeric(names(out))]
-  Filter(Negate(is.null), out)
-}
-
-# Correlation matrices (from obs_correlation() or res_correlation()), one
-# panel per fleet, coloured from -1 (blue) to 1 (red) with the
+# Correlation matrices (from obs_correlation()), one panel per fleet, coloured from -1 (blue) to 1 (red) with the
 # correlation written in each cell
 plot_correlation <- function(cors) {
   n <- length(cors)

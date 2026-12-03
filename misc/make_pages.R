@@ -12,8 +12,8 @@
 # whole analysis locally (e.g. TAF::source.all()), then run this script
 # from the root folder: source("misc/make_pages.R")
 #
-# Each figure lists the stocks at the workshop that make the same or a
-# similar figure (not necessarily identical)
+# Each figure lists the stocks at the workshop that look at the same data
+# or results, in this or another layout (a figure or a table)
 #
 # Distributed under the terms of the MIT
 # ====================================================================
@@ -99,8 +99,10 @@ note <- c(
         "of figures and diagnostics used in several assessments."),
   ">",
   paste("> The figures are examples from a local run of the template on the",
-        "example data (North Sea cod). \"Used by\" lists the stocks at the",
-        "workshop that make the same or a similar figure."))
+        "example data (North Sea cod). They show what the assessors look at,",
+        "even if the layout of their own figures differs. \"Used by\" lists",
+        "the stocks at the workshop that look at the same data or results, in",
+        "this or another layout (a figure or a table)."))
 
 # Write a page: a title, the note, an introduction and the sections
 write_page <- function(name, title, intro, ...) {
@@ -165,7 +167,7 @@ write_page(
               "positive definite (pd_hessian TRUE). If not, the estimates and",
               "their uncertainty cannot be trusted. log(L), #par and AIC are",
               "used to compare configurations fitted to the same data."),
-         used = character(0)),
+         used = c(her, mac, had)),
 
   md_table(file.path(std, "convergence_jitter.csv"),
            "Jitter: refits from random starting values",
@@ -284,14 +286,14 @@ write_page(
                "one age up each year. A sudden change in all ages at once is",
                "often a change in sampling or reporting rather than in the",
                "stock."),
-         used = c(mac, had)),
+         used = c(her, mac, had)),
 
   figure(file.path(ext, "data_catch_numbers_bubbles.png"), "Catch numbers at age, by cohort",
          paste("Bubbles with lines along the cohorts. Large bubbles that follow a",
                "cohort line are a strong year class tracked through the ages.",
                "Bubbles that are out of line with their cohort can be ageing or",
                "sampling errors."),
-         used = c(her, mac)),
+         used = c(her, mac, had)),
 
   figure(file.path(ext, "data_catch_weight.png"), "Catch mean weight at age",
          paste("Look for trends (e.g. lower growth), single years that stand out",
@@ -364,11 +366,11 @@ write_page(
   figure(file.path(ext, "model_catch.png"), "Catch, this year's and last year's assessment",
          paste("As for SSB, for the model catch. The points are the observed",
                "catch, which should be within the confidence interval."),
-         used = c(her)),
+         used = character(0)),
   figure(file.path(ext, "model_tsb.png"),
          "Total biomass, this year's and last year's assessment",
          "As for SSB, for the total biomass.",
-         used = c(her)),
+         used = character(0)),
 
   figure(file.path(ext, "model_sd_log_recruitment.png"), "SD of log(recruitment)",
          paste("The uncertainty of the estimates by year (on the log scale, about",
@@ -393,7 +395,7 @@ write_page(
          paste("F at age over the years. Which ages are fished hardest, and",
                "changes in the pattern over time (e.g. a change in the fishery or",
                "gear)."),
-         used = c(mac, had)),
+         used = c(her, mac, had)),
 
   figure(file.path(ext, "model_recruits_per_ssb.png"), "Recruits per spawner",
          paste("ln(R/SSB) by year. A trend in recruitment success that is not",
@@ -411,8 +413,8 @@ write_page(
   figure(file.path(ext, "model_residual_correlation.png"),
          "Correlation between ages: residuals",
          paste("The empirical correlation between the one-observation-ahead",
-               "residuals of the ages of each fleet. It should look like the",
-               "model correlation above. If the residuals are correlated where",
+               "residuals of the ages of each fleet, from SAM's corplot(). It",
+               "should look like the model correlation above. If the residuals are correlated where",
                "the model is not, consider another correlation structure of the",
                "observations (obsCorStruct in the configuration)."),
          used = c(mac)),
