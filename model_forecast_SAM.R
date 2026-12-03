@@ -27,8 +27,8 @@ fit <- readRDS("model/assessment/fit.rds") ## load SAM model
 
 # update according to assessment/forecast specifics
 base.yr <- max(fit$data$years)
-advice.yr <- base.yr + 1                                                                              # require adjustment
-int.yr <- as.character(base.yr + 0)
+advice.yr <- base.yr + 1                                                                              # required adjustment  for the mackerel as base year is also current year
+int.yr <- as.character(base.yr + 0)                                                                   # required adjustment  for the mackerel as base year is also current year
 advice.yrp1 <- as.character(advice.yr + 1)
 base.yr <- as.character(base.yr)
 advice.yr <- as.character(advice.yr)
@@ -51,10 +51,11 @@ if (file.exists(TAC_path)) {
 }
 
 # define intermediate year Fsq assumption; adjust accordingly
-Flast3 <- fbartable(fit)[as.character(as.numeric(base.yr) - c(2:0)), "Estimate"]
+Flast3 <- fbartable(fit)[as.character(as.numeric(base.yr) - c(2:0)), "Estimate"]                   # does work for stocks with in-year surveys, as F estiamtes for the current year are not informed by catches, they have no basis we usually discard them
+Flast3 <- fbartable(fit)[as.character(as.numeric(int.yr) - c(3:1)), "Estimate"]                    # this would provide a more universal solutino
 
-if (all(diff(Flast3) < 0) | all(diff(Flast3) > 0)) {
-  Fsq <- Flast3[3]
+if (all(diff(Flast3) < 0) | all(diff(Flast3) > 0)) {                                               # this is a test of monotonous change 
+  Fsq <- Flast3[3]                                                                                 # should be a user's decision
 } else {
   Fsq <- mean(Flast3)
 }
@@ -62,13 +63,13 @@ if (all(diff(Flast3) < 0) | all(diff(Flast3) > 0)) {
 
 # define forecast settings; modify accordingly see: help(forecast)
 
-nosim <- 10000
+nosim <- 20000
 year.base <- as.numeric(base.yr)
-ave.years <- max(fit$data$years) + (-4:0) # 5 years here, often 3 years TODO move to top of script as arguments, potentially report on this to the user. - check Sofie forecast script for table of settings
-rec.years <- max(fit$data$years) + (-9:0) # TODO move to top of script as arguments
+ave.years <- max(fit$data$years) - (1:3) # 5 years here, often 3 years TODO move to top of script as arguments, potentially report on this to the user. - check Sofie forecast script for table of settings
+rec.years <- 2017:max(fit$data$years)  # TODO move to top of script as arguments
 savesim <- T
 NA_vec <- rep(NA, length(year.base:as.numeric(advice.yrp1)))
-names(NA_vec) <- c(base.yr, int.yr, advice.yr, advice.yrp1)
+names(NA_vec) <- c(base.yr,  advice.yr, advice.yrp1)
 
 forecast_args <- list(
   fit = fit,
@@ -82,28 +83,11 @@ forecast_args <- list(
   year.base = year.base,
   ave.years = ave.years,
   rec.years = rec.years,
-  label = NULL,
-  # overwriteSelYears = NULL,
-  # deterministic = FALSE,
-  # processNoiseF = TRUE,
-  # customWeights = NULL,
-  # customSel = NULL,
-  # lagR = FALSE,
-  splitLD = TRUE,
-  # addTSB = FALSE,
-  useSWmodel = (fit$conf$stockWeightModel >= 1),
-  useCWmodel = (fit$conf$catchWeightModel >= 1),
-  useMOmodel = (fit$conf$matureModel >= 1),
-  useNMmodel = (fit$conf$mortalityModel >= 1),
-  savesim = savesim
-  # cf.cv.keep.cv = matrix(NA, ncol = 2 * sum(fit$data$fleetTypes == 0), nrow =
-  #                          length(catchval)),
-  # cf.cv.keep.fv = matrix(NA, ncol = 2 * sum(fit$data$fleetTypes == 0), nrow =
-  #                          length(catchval)),
-  # cf.keep.fv.offset = matrix(0, ncol = sum(fit$data$fleetTypes == 0), nrow =
-  #                              length(catchval)),
-  # estimate = median
+  processNoiseF = FALSE,                                                         #  option to turn off process noise in F
+  savesim = T
+
 )
+
 
 
 ## wrapper to make sure the same seed for random number generation is used
@@ -113,8 +97,9 @@ do_forecast <- function(forecast_args) {
 }
 
 ## test intermediate year assumption
-forecast_args$fscale[] <- c(1, rep(NA, 3))
-forecast_args$fval[] <- c(NA, rep(Fsq, 3))
+# forecast_args$fscale[] <- c(1, rep(NA, 3))
+forecast_args$catchval.exact[] <- c(TAC,NA,NA)
+forecast_args$fval[] <- c(NA, rep(Fmsy, 2))
 
 Fsq_int.yr <- do_forecast(forecast_args)
 
@@ -129,13 +114,17 @@ forecast_args_baseline <- forecast_args
 
 ## SSB at beginning of advice year
 forecast_args <- forecast_args_baseline
-forecast_ssb <- do_forecast(forecast_args)
-ssb_advice_yr <- attributes(forecast_ssb)$shorttab["ssb", advice.yr]
+#forecast_ssb <- do_forecast(forecast_args)
+forecast_ssb <-  Fsq_int.yr
+#ssb_advice_yr <- attributes(forecast_ssb)$shorttab["ssb", advice.yr]
+ssb_advice_yr <- attributes(forecast_ssb)$shorttab["ssb", int.yr]            # mackerel uses SSB intermediate year
 F_int_yr <- attributes(forecast_ssb)$shorttab["fbar", int.yr]
+
+
 
 ## compute F values (ICES Harvest Control Rule)
 F_MSY_approach <- Fmsy * ifelse(ssb_advice_yr / MSYBtrigger > 1, 1, ssb_advice_yr / MSYBtrigger)
-F_MSY_lw_approach <- Fmsy_lw * ifelse(ssb_advice_yr / MSYBtrigger > 1, 1, ssb_advice_yr / MSYBtrigger)
+#F_MSY_lw_approach <- Fmsy_lw * ifelse(ssb_advice_yr / MSYBtrigger > 1, 1, ssb_advice_yr / MSYBtrigger)  # Fmsy_lw not defined for the mackerel
 
 ### define catch options (adjust accordingly)
 catch_scenarios <- c("MSY_approach", "Fmsy", "MSY_approach_lw", "Fmsy_lower", "Fmsy_upper", "F=0", "Fpa", "Flim", "F=Fint", "SSBintplus2=Blim", "SSBintplus2=Bpa", "SSBintplus2=MSYBtrigger")
@@ -252,3 +241,5 @@ ls.forecast_F_range <- lapply(F_range, function(x) {
 })
 
 save(ls.forecast_F_range, file = "model/forecast/forecast_F_range.RData")
+
+
