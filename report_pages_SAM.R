@@ -65,9 +65,13 @@ md_table <- function(file, title, text, rows = NULL) {
   c(paste("###", title), "", lines, "", text, "")
 }
 
-# Write a page: a title, an introduction and the sections
+# Note at the top of each page
+note <- paste("> These pages are a suggestion from the workshop: an ensemble",
+              "of figures and diagnostics used in several assessments.")
+
+# Write a page: a title, the note, an introduction and the sections
 write_page <- function(name, title, intro, ...) {
-  writeLines(c(paste("#", title), "", intro, "", ...),
+  writeLines(c(paste("#", title), "", note, "", intro, "", ...),
              file.path(dir, paste0(name, ".md")))
 }
 
@@ -139,40 +143,28 @@ write_page(
 
   "## 2. Plausibility", "",
 
-  figure(file.path(std, "plausibility_parameters.png"), "Parameters",
-         paste("The parameter estimates with 95% confidence intervals, by type.",
-               "Look for parameters with very wide intervals (poorly estimated;",
-               "the configuration may have too many parameters), observation SDs",
-               "that are very small (a fleet that dominates the fit) or very",
-               "large (a fleet with little information), and catchabilities",
-               "that do not change with age in a sensible way.")),
+  figure(file.path(std, "plausibility_parameters.png"),
+         "Parameters of this year's and last year's assessment",
+         paste("The parameter estimates with 95% confidence intervals, by type,",
+               "for this year's (current) and last year's (previous)",
+               "assessment. Look for parameters with very wide intervals",
+               "(poorly estimated; the configuration may have too many",
+               "parameters), observation SDs that are very small (a fleet that",
+               "dominates the fit) or very large (a fleet with little",
+               "information), and catchabilities that do not change with age in",
+               "a sensible way. Large changes from last year should be explained,",
+               "e.g. by new data, revised data or a change in the configuration.")),
 
-  md_table(file.path(std, "plausibility_catchability.csv"), "Survey catchability",
-        paste("Catchability at age of each survey, on the log scale. It should",
-              "follow a smooth",
-              "pattern with age; ages that share a parameter have the same",
-              "value.")),
-
-  figure(file.path(std, "plausibility_sd_log_recruitment.png"), "SD of log(recruitment)",
-         paste("The uncertainty of the estimates by year (on the log scale, about",
-               "the CV). It is usually highest in the first and the last years.",
-               "A sharp increase in the last years means the recent estimates",
-               "are poorly determined by the data.")),
-  figure(file.path(std, "plausibility_sd_log_ssb.png"), "SD of log(SSB)",
-         "As for recruitment, for SSB."),
-  figure(file.path(std, "plausibility_sd_log_fbar.png"), "SD of log(Fbar)",
-         "As for recruitment, for Fbar."),
+  md_table(file.path(std, "plausibility_parameters.csv"), "All parameters",
+           paste("This year's estimate of each parameter with its 95% confidence",
+                 "interval, and last year's estimate. Parameters estimated on",
+                 "the log scale are shown on the natural scale.")),
 
   figure(file.path(std, "plausibility_selectivity.png"), "Selectivity",
          paste("F/Fbar at age by year. The pattern should be smooth and make",
                "sense for the fishery (e.g. increasing with age to a plateau).",
                "Abrupt changes from one year to the next can point to problems in",
                "the catch data or the configuration of F.")),
-
-  figure(file.path(std, "plausibility_stock_recruitment.png"), "Stock-recruitment",
-         paste("Recruitment against SSB, labelled by year. Look for whether",
-               "recruitment is lower at low SSB (impaired recruitment, relevant",
-               "for Blim), and for periods with different productivity.")),
 
   "## 3. Goodness of fit: residual analysis", "",
 
@@ -196,17 +188,6 @@ write_page(
                "mean the model needs large deviations in the processes to fit the",
                "data, e.g. unexplained mortality or a change in selectivity.")),
 
-  figure(file.path(std, "fit_observation_correlation.png"), "Correlation between ages: model",
-         paste("The correlation between the observations of the ages of each",
-               "fleet, as estimated by the model.")),
-
-  figure(file.path(std, "fit_residual_correlation.png"), "Correlation between ages: residuals",
-         paste("The empirical correlation between the residuals of the ages of",
-               "each fleet. It should look like the model correlation above. If",
-               "the residuals are correlated where the model is not, consider",
-               "another correlation structure of the observations",
-               "(obsCorStruct in the configuration).")),
-
   "## 4. Retrospective pattern analysis", "",
 
   figure("report/assessment/retro.png", "Retrospective analysis",
@@ -227,13 +208,7 @@ write_page(
          paste("The parameters of the peels and the full run, labelled with the",
                "last data year. They should be stable when years are removed. A",
                "parameter that drifts with the peels is often the cause of a",
-               "retrospective pattern.")),
-
-  figure(file.path(std, "retro_parameters_previous_assessment.png"),
-         "Parameters of this year's and last year's assessment",
-         paste("The parameters should be close to last year's. Large changes",
-               "should be explained, e.g. by new data, revised data or a change",
-               "in the configuration."))
+               "retrospective pattern."))
 )
 
 
@@ -307,17 +282,40 @@ write_page(
 
   "## Model", "",
 
-  figure(file.path(ext, "model_ssb.png"), "SSB",
-         paste("SSB with 95% confidence intervals. Look at the trend and how",
-               "wide the interval is in the last years.")),
-  figure(file.path(ext, "model_fbar.png"), "Fbar", "As for SSB, for Fbar."),
-  figure(file.path(ext, "model_recruitment.png"), "Recruitment",
-         "As for SSB, for recruitment."),
-  figure(file.path(ext, "model_catch.png"), "Catch",
-         paste("The model catch with 95% confidence intervals and the observed",
-               "catch (points), which should be within the interval.")),
-  figure(file.path(ext, "model_tsb.png"), "Total biomass",
+  figure(file.path(ext, "model_ssb.png"), "SSB, this year's and last year's assessment",
+         paste("SSB of both assessments, with the 95% confidence interval of",
+               "this year's. Look at how much the estimates have changed from",
+               "last year (revision), especially in the last years, and whether",
+               "last year's estimates are within this year's confidence",
+               "interval. Large revisions should be explained, e.g. by new data,",
+               "revised data or a change in the configuration.")),
+  figure(file.path(ext, "model_fbar.png"), "Fbar, this year's and last year's assessment",
+         "As for SSB, for Fbar."),
+  figure(file.path(ext, "model_recruitment.png"),
+         "Recruitment, this year's and last year's assessment",
+         paste("As for SSB, for recruitment. The last years of recruitment are",
+               "often revised the most, as they are estimated from few data.")),
+  figure(file.path(ext, "model_catch.png"), "Catch, this year's and last year's assessment",
+         paste("As for SSB, for the model catch. The points are the observed",
+               "catch, which should be within the confidence interval.")),
+  figure(file.path(ext, "model_tsb.png"),
+         "Total biomass, this year's and last year's assessment",
          "As for SSB, for the total biomass."),
+
+  figure(file.path(ext, "model_sd_log_recruitment.png"), "SD of log(recruitment)",
+         paste("The uncertainty of the estimates by year (on the log scale, about",
+               "the CV). It is usually highest in the first and the last years.",
+               "A sharp increase in the last years means the recent estimates",
+               "are poorly determined by the data.")),
+  figure(file.path(ext, "model_sd_log_ssb.png"), "SD of log(SSB)",
+         "As for recruitment, for SSB."),
+  figure(file.path(ext, "model_sd_log_fbar.png"), "SD of log(Fbar)",
+         "As for recruitment, for Fbar."),
+
+  figure(file.path(ext, "model_stock_recruitment.png"), "Stock-recruitment",
+         paste("Recruitment against SSB, labelled by year. Look for whether",
+               "recruitment is lower at low SSB (impaired recruitment, relevant",
+               "for Blim), and for periods with different productivity.")),
 
   figure(file.path(ext, "model_partial_f.png"), "F at age",
          paste("F at age over the years. Which ages are fished hardest, and",
@@ -328,6 +326,18 @@ write_page(
          paste("ln(R/SSB) by year. A trend in recruitment success that is not",
                "explained by SSB, e.g. a change in productivity, can mean the",
                "reference points no longer fit the stock.")),
+
+  figure(file.path(ext, "model_observation_correlation.png"),
+         "Correlation between ages: model",
+         paste("The correlation between the observations of the ages of each",
+               "fleet, as estimated by the model.")),
+  figure(file.path(ext, "model_residual_correlation.png"),
+         "Correlation between ages: residuals",
+         paste("The empirical correlation between the one-observation-ahead",
+               "residuals of the ages of each fleet. It should look like the",
+               "model correlation above. If the residuals are correlated where",
+               "the model is not, consider another correlation structure of the",
+               "observations (obsCorStruct in the configuration).")),
 
   figure(file.path(ext, "model_leaveout.png"), "Leave-one-out",
          paste("The model refitted with one survey left out at a time. A run that",

@@ -147,16 +147,9 @@ pres <- add_grid(pres, "Jitter: refits from random starting values",
 
 # 2. Plausibility
 pres <- add_section(pres, "Plausibility")
-pres <- add_figure(pres, "Parameters", file.path(std, "plausibility_parameters.png"))
-pres <- add_table(pres, "Survey catchability",
-                  round_table(read.taf(file.path(std, "plausibility_catchability.csv"))))
-pres <- add_grid(pres, "Uncertainty: SD of log recruitment, SSB and Fbar",
-                 file.path(std, c("plausibility_sd_log_recruitment.png",
-                                  "plausibility_sd_log_ssb.png",
-                                  "plausibility_sd_log_fbar.png")))
+pres <- add_figure(pres, "Parameters, previous and current assessment",
+                   file.path(std, "plausibility_parameters.png"))
 pres <- add_figure(pres, "Selectivity", file.path(std, "plausibility_selectivity.png"))
-pres <- add_figure(pres, "Stock-recruitment",
-                   file.path(std, "plausibility_stock_recruitment.png"))
 
 # 3. Goodness of fit: residual analysis
 pres <- add_section(pres, "Goodness of fit")
@@ -165,9 +158,6 @@ pres <- add_grid(pres, "Fit to the data",
 pres <- add_figure(pres, "One-observation-ahead residuals",
                    file.path(std, "fit_residuals.png"))
 pres <- add_figure(pres, "Process residuals", file.path(std, "fit_process_residuals.png"))
-pres <- add_grid(pres, "Correlation between ages: model and residuals",
-                 file.path(std, c("fit_observation_correlation.png",
-                                  "fit_residual_correlation.png")), ncol = 2)
 
 # 4. Retrospective pattern analysis
 pres <- add_section(pres, "Retrospective pattern")
@@ -176,8 +166,6 @@ pres <- add_table(pres, "Mohn's rho",
                   round_table(read.taf(file.path(std, "retro_mohns_rho.csv"))))
 pres <- add_figure(pres, "Parameters of the retrospective peels",
                    file.path(std, "retro_parameters.png"))
-pres <- add_figure(pres, "Parameters, previous and current assessment",
-                   file.path(std, "retro_parameters_previous_assessment.png"))
 
 # Forecast: the change from last year's to this year's
 pres <- add_section(pres, "Forecast: previous and current")

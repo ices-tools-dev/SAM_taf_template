@@ -23,7 +23,7 @@
 library(TAF)
 library(stockassessment)
 
-# Functions: save_png(), plot_sd_log(), plot_selectivity(),
+# Functions: save_png(), plot_selectivity(),
 # sam_parameters(), plot_sam_parameters()
 source("utilities.R")
 
@@ -103,35 +103,28 @@ if (file.exists("model/assessment/jitter.rds")) {
 # 2. Plausibility
 # ====================================================================
 
-# Parameter estimates with confidence intervals, by type (catchability,
-# observation and process SD), labelled with the fleet and ages from the
-# configuration
-plausibility_parameters <- sam_parameters(fit)
-save_png(plot_sam_parameters(fit), "plausibility_parameters", dir = dir,
-         width = 10)
+# Parameter estimates of this year's and last year's assessment, with
+# confidence intervals, by type (catchability, observation and process SD),
+# labelled with the fleet and ages from the configuration. Large changes
+# from one year to the next should be explained (new data, a change in the
+# configuration)
+save_png(plot_sam_parameters(list(current = fit, previous = fit_old)),
+         "plausibility_parameters", dir = dir, width = 10)
 
-# Survey catchability at age, and its standard deviation
-qtab <- qtable(fit)
-plausibility_catchability <- data.frame(Fleet = trimws(rownames(qtab)),
-                                        unclass(qtab)[, ], check.names = FALSE)
-plausibility_catchability_sd <- data.frame(Fleet = trimws(rownames(attr(qtab, "sd"))),
-                                           attr(qtab, "sd"), check.names = FALSE)
+# Table of all parameters: this year's estimate with its confidence
+# interval, and last year's estimate
+current <- sam_parameters(fit)
+previous <- sam_parameters(fit_old)[c("parameter", "label", "estimate")]
+names(previous)[3] <- "previous"
+plausibility_parameters <- merge(current, previous, by = c("parameter", "label"),
+                                 all.x = TRUE, sort = FALSE)
+plausibility_parameters <- plausibility_parameters[
+  c("type", "label", "estimate", "low", "high", "previous")]
+write.taf(plausibility_parameters, dir = dir)
 
-write.taf(c("plausibility_parameters", "plausibility_catchability",
-            "plausibility_catchability_sd"), dir = dir)
-
-# Uncertainty of the estimates: SD of log recruitment, log SSB and log Fbar
-save_png(plot_sd_log(fit, "logR", "SD of log(recruitment)"),
-         "plausibility_sd_log_recruitment", dir = dir)
-save_png(plot_sd_log(fit, "logssb", "SD of log(SSB)"),
-         "plausibility_sd_log_ssb", dir = dir)
-save_png(plot_sd_log(fit, "logfbar", "SD of log(Fbar)"),
-         "plausibility_sd_log_fbar", dir = dir)
-
-# Selectivity (F/Fbar at age) by year, and stock-recruitment
+# Selectivity (F/Fbar at age) by year
 save_png(plot_selectivity(fit), "plausibility_selectivity", dir = dir,
          height = 8)
-save_png(srplot(fit), "plausibility_stock_recruitment", dir = dir)
 
 
 # ====================================================================
@@ -147,13 +140,6 @@ for (f in seq_along(attr(fit$data, "fleetNames"))) {
 # One-observation-ahead residuals, and process residuals of N and F
 save_png(plot(res), "fit_residuals", dir = dir)
 save_png(plot(pres), "fit_process_residuals", dir = dir)
-
-# Correlation between the ages of each fleet: as estimated by the model
-# (observation correlation), and from the one-observation-ahead residuals
-# (empirical correlation). They should be alike if the correlation
-# structure of the configuration fits the data
-save_png(corplot(fit), "fit_observation_correlation", dir = dir)
-save_png(corplot(res), "fit_residual_correlation", dir = dir)
 
 
 # ====================================================================
@@ -175,9 +161,3 @@ save_png(plot(retro_fit), "retro", dir = dir, height = 9)
 peels <- c(unclass(retro_fit), list(fit))
 names(peels) <- paste("data to", sapply(peels, function(x) max(x$data$years)))
 save_png(plot_sam_parameters(peels), "retro_parameters", dir = dir, width = 11)
-
-# Parameters of this year's and last year's assessment: large changes from
-# one year to the next should be explained (new data, a change in the
-# configuration)
-save_png(plot_sam_parameters(list(current = fit, previous = fit_old)),
-         "retro_parameters_previous_assessment", dir = dir, width = 10)

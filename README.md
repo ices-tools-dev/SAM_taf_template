@@ -8,8 +8,16 @@ the stock with SAM (State-space Assessment Model), made from the
 Replace the title and the line above with the assessment year, the stock
 code, the working group and the stock name.
 
-The template is built step by step. It now has the data, model
-(assessment and forecast) and output steps; the report step follows.
+## Example data
+
+The template is run on the example data that come with the
+stockassessment (SAM) package: North Sea cod (Subarea 4, Divisions 7.d
+and 20, cod.27.47d20), with catch data 1963-2014 and the surveys IBTS Q1
+(1983-2015) and IBTS Q3 (1992-2014), from `tests/nscod` in the SAM
+repository. The model configuration is simplified, so the results are an
+example of the method, not the assessment of the stock. Set
+`run_example <- FALSE` in `config.R` to run the template on the stock's
+own data.
 
 ## Results pages
 

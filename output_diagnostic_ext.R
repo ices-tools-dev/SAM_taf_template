@@ -10,23 +10,34 @@
 # Distributed under the terms of the MIT
 # ====================================================================
 
-# Before: data/*.csv (data_SAM.R), fit.rds, leaveoneout.rds
-#         (model/assessment)
+# Before: data/*.csv (data_SAM.R), fit.rds, residuals.rds, leaveoneout.rds
+#         (model/assessment); previous_assessment/ or
+#         previous_assessment_example/ (boot/data): fit_old.rds
 # After:  data_*.png, model_*.png (output/diagnostic_ext)
 
 library(TAF)
 library(stockassessment)
 
 # Functions: save_png(), plot_by_age(), plot_catch_bubbles(),
-# plot_internal_consistency(), plot_at_age(), plot_rec_per_ssb()
+# plot_internal_consistency(), plot_at_age(), plot_sd_log(),
+# plot_rec_per_ssb()
 source("utilities.R")
 
 dir <- "output/diagnostic_ext"
 mkdir(dir)
 
-# SAM fit and leave-one-out runs, from model_assessment_SAM.R
+# SAM fit, residuals and leave-one-out runs, from model_assessment_SAM.R
 fit <- readRDS("model/assessment/fit.rds")
+res <- readRDS("model/assessment/residuals.rds")
 leaveoneout <- readRDS("model/assessment/leaveoneout.rds")
+
+# Last year's assessment: the example in
+# boot/data/previous_assessment_example, or the stock's own in
+# boot/data/previous_assessment, set by run_example in config.R
+source("config.R")
+previous_folder <- if (run_example) "previous_assessment_example" else "previous_assessment"
+fit_old <- readRDS(taf.data.path(previous_folder, "fit_old.rds"))
+fits <- c(current = fit, previous = fit_old)
 
 
 # ====================================================================
@@ -109,16 +120,34 @@ for (file in dir("data", pattern = "^survey_.*\\.csv$")) {
 # Model
 # ====================================================================
 
-# Stock summary: SSB, Fbar, recruitment, catch and total biomass, with
-# confidence intervals.
-# Look for: the trends, and how wide the confidence intervals are,
-# especially in the last years. In the catch figure the observed catch
-# (points) should be within the confidence interval of the model catch
-save_png(ssbplot(fit), "model_ssb", dir = dir)
-save_png(fbarplot(fit), "model_fbar", dir = dir)
-save_png(recplot(fit), "model_recruitment", dir = dir)
-save_png(catchplot(fit), "model_catch", dir = dir)
-save_png(tsbplot(fit), "model_tsb", dir = dir)
+# Stock summary of this year's and last year's assessment: SSB, Fbar,
+# recruitment, catch and total biomass, with the confidence interval of
+# this year's.
+# Look for: how much the estimates have changed from last year (revision),
+# especially in the last years, and whether last year's estimates are
+# within this year's confidence interval. Large revisions should be
+# explained (new data, revised data, a change in the configuration)
+save_png(ssbplot(fits), "model_ssb", dir = dir)
+save_png(fbarplot(fits), "model_fbar", dir = dir)
+save_png(recplot(fits), "model_recruitment", dir = dir)
+save_png(catchplot(fits), "model_catch", dir = dir)
+save_png(tsbplot(fits), "model_tsb", dir = dir)
+
+# Uncertainty of the estimates: SD of log recruitment, log SSB and log Fbar
+# by year (on the log scale, about the CV).
+# Look for: a sharp increase in the last years, which means the recent
+# estimates are poorly determined by the data
+save_png(plot_sd_log(fit, "logR", "SD of log(recruitment)"),
+         "model_sd_log_recruitment", dir = dir)
+save_png(plot_sd_log(fit, "logssb", "SD of log(SSB)"), "model_sd_log_ssb",
+         dir = dir)
+save_png(plot_sd_log(fit, "logfbar", "SD of log(Fbar)"), "model_sd_log_fbar",
+         dir = dir)
+
+# Stock-recruitment: recruitment against SSB, labelled by year.
+# Look for: lower recruitment at low SSB (impaired recruitment, relevant
+# for Blim), and periods with different productivity
+save_png(srplot(fit), "model_stock_recruitment", dir = dir)
 
 # F at age over the years (partial F).
 # Look for: which ages are fished hardest, and changes in the pattern over
@@ -132,6 +161,15 @@ save_png(plot_at_age(data.frame(Year = as.numeric(rownames(faytable(fit))),
 # e.g. a change in productivity. Such a change can mean that the
 # reference points no longer fit the stock
 save_png(plot_rec_per_ssb(fit), "model_recruits_per_ssb", dir = dir)
+
+# Correlation between the ages of each fleet: as estimated by the model
+# (observation correlation), and from the one-observation-ahead residuals
+# (empirical correlation).
+# Look for: whether they are alike. If the residuals are correlated where
+# the model is not, consider another correlation structure of the
+# observations (obsCorStruct in the configuration)
+save_png(corplot(fit), "model_observation_correlation", dir = dir)
+save_png(corplot(res), "model_residual_correlation", dir = dir)
 
 # Leave-one-out: the model refitted with one survey fleet left out at a
 # time.
