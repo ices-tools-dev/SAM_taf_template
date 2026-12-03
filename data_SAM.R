@@ -14,8 +14,8 @@
 
 # taf.boot() copies the files in boot/initial/data to boot/data. Each data
 # source is read below with read.ices(). Add any processing the stock needs
-# (plus group, SOP correction, splitting a survey, weights) after the data
-# source it changes.
+# (plus group, SOP correction, splitting a survey, weights) under Prepare
+# data. The sections (## ... ----) show in the outline of RStudio.
 
 library(TAF)
 library(stockassessment)
@@ -30,25 +30,24 @@ source("config.R")
 data_folder <- if (run_example) "sam_data_example" else "sam_data"
 
 
-## 
-# Catch
+## Read data ----
 cn <- read.ices(taf.data.path(data_folder, "cn.dat"))  # catch numbers at age
 cw <- read.ices(taf.data.path(data_folder, "cw.dat"))  # catch mean weight
 dw <- read.ices(taf.data.path(data_folder, "dw.dat"))  # discards mean weight
 lw <- read.ices(taf.data.path(data_folder, "lw.dat"))  # landings mean weight
 lf <- read.ices(taf.data.path(data_folder, "lf.dat"))  # landings fraction
-
-# Biology
 sw <- read.ices(taf.data.path(data_folder, "sw.dat"))  # stock mean weight
 mo <- read.ices(taf.data.path(data_folder, "mo.dat"))  # proportion mature
 nm <- read.ices(taf.data.path(data_folder, "nm.dat"))  # natural mortality
 pf <- read.ices(taf.data.path(data_folder, "pf.dat"))  # proportion of F before spawning
 pm <- read.ices(taf.data.path(data_folder, "pm.dat"))  # proportion of M before spawning
-
-# Surveys: one file with all survey fleets
 surveys <- read.ices(taf.data.path(data_folder, "survey.dat"))
 
-# SAM data object
+
+## Prepare data ----
+# Placeholder if the data needs to be modified before the model fit
+
+## Store model data ----
 sam_data <- setup.sam.data(
   surveys = surveys,
   residual.fleet = cn,
@@ -64,7 +63,8 @@ sam_data <- setup.sam.data(
 )
 saveRDS(sam_data, "data/data.stock.rds")
 
-# Write the data used in the SAM data object as TAF tables
+
+## Standard data output ----
 write.taf(xtab2taf(cn), "catage.csv", dir = "data")
 write.taf(xtab2taf(cw), "wcatch.csv", dir = "data")
 write.taf(xtab2taf(dw), "wdiscards.csv", dir = "data")
@@ -76,10 +76,6 @@ write.taf(xtab2taf(nm), "natmort.csv", dir = "data")
 write.taf(xtab2taf(pf), "propf.csv", dir = "data")
 write.taf(xtab2taf(pm), "propm.csv", dir = "data")
 
-# The survey file holds several fleets, each with its own years and ages, so
-# each fleet is written to its own table. The file name comes from the fleet
-# name in the survey file, in lower case, with spaces and other characters
-# replaced by "_" (e.g. "UK BTS" -> survey_uk_bts.csv)
 for (s in names(surveys)) {
   name <- paste0("survey_", gsub("[^a-z0-9]+", "_", tolower(trimws(s))), ".csv")
   write.taf(xtab2taf(surveys[[s]]), name, dir = "data")

@@ -129,7 +129,8 @@ Fits SAM to `data/data.stock.rds` with a ready-made model configuration,
 stops when the model has not converged. Then it runs the diagnostics:
 
 - jitter: the model refitted 10 times from starting values changed at
-  random (`jitter.rds`)
+  random (`jitter.rds`). It takes time, so it only runs when `run_jitter`
+  is `TRUE` (`FALSE` by default)
 - one-observation-ahead residuals (`residuals.rds`)
 - process residuals (`procres.rds`)
 - retrospective analysis (`retro_fit.rds`): each peel removes the last 1 to
@@ -176,7 +177,7 @@ diagnostic runs of `model_assessment_SAM.R`, written to
 
 1. Convergence and model stability (`convergence_`): convergence, the
    largest gradient, the Hessian, log-likelihood and AIC; and the jitter
-   refits, which should all reach the same optimum (log-likelihood) and
+   refits (when run), which should all reach the same optimum (log-likelihood) and
    give the same SSB, Fbar and recruitment
 2. Plausibility (`plausibility_`): the parameter estimates with confidence
    intervals, survey catchability, the SD of log recruitment, log SSB and
@@ -312,7 +313,7 @@ the ratio current / previous of the numbers and biomass.
 Writes `report/tests/tests.csv`: one row per test with the result and the
 status (OK, WARNING or NOT CHECKED). The tests are: SAM converged, the
 largest gradient, the Hessian and the jitter refits (from
-`output_diagnostic_std.R`); and whether the SAG and ASD upload files pass
+`output_diagnostic_std.R`; NOT CHECKED when the jitter is not run); and whether the SAG and ASD upload files pass
 the checks ICES runs when they are uploaded (DATSU, from `output_qc.R`), so
 they are ready to be sent. The limits are set at the top of the script.
 

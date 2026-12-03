@@ -39,11 +39,18 @@ add_test("Model", "Hessian positive definite", fit$sdrep$pdHess,
          fit$sdrep$pdHess)
 
 # Model stability: the jitter refits from output_diagnostic_std.R reach the
-# same optimum as the fit
-jitter <- read.taf("output/diagnostic_std/convergence_jitter.csv")
-add_test("Model", "Jitter refits reach the same optimum",
-         paste(sum(jitter$same_optimum), "of", nrow(jitter), "refits"),
-         all(jitter$same_optimum))
+# same optimum as the fit. Not checked when the jitter was not run
+# (run_jitter in model_assessment_SAM.R)
+jitter_file <- "output/diagnostic_std/convergence_jitter.csv"
+if (file.exists(jitter_file)) {
+  jitter <- read.taf(jitter_file)
+  add_test("Model", "Jitter refits reach the same optimum",
+           paste(sum(jitter$same_optimum), "of", nrow(jitter), "refits"),
+           all(jitter$same_optimum))
+} else {
+  add_test("Model", "Jitter refits reach the same optimum",
+           "jitter not run (run_jitter = FALSE)", NA)
+}
 
 # Upload files: the files pass the checks ICES runs when they are
 # uploaded (DATSU, from output_qc.R), so they are ready to be sent. One

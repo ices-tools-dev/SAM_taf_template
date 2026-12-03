@@ -2,15 +2,13 @@
 # Run the SAM assessment
 #
 # Fit SAM with a ready-made model configuration, and run the diagnostics.
-# The figures and tables of the diagnostics are made in
-# output_diagnostic_std.R and output_diagnostic_ext.R
 #
 # Distributed under the terms of the MIT
 # ====================================================================
 
 # Before: data/data.stock.rds,
 #         sam_config/ or sam_config_example/ (boot/data): model.cfg
-# After:  fit.rds, jitter.rds, residuals.rds, procres.rds, retro_fit.rds,
+# After:  fit.rds, jitter.rds (when run_jitter is TRUE), residuals.rds, procres.rds, retro_fit.rds,
 #         leaveoneout.rds (model/assessment)
 
 # The model configuration is read from model.cfg, a file written by
@@ -23,9 +21,8 @@ library(stockassessment)
 
 mkdir("model/assessment")
 
-# Configuration folder: the configuration for the example data (North Sea
-# cod) in boot/data/sam_config_example, or the stock's own in
-# boot/data/sam_config, set by run_example in config.R
+# Configuration folder: the example (North Sea cod) or the stock's own,
+# set by run_example in config.R
 source("config.R")
 config_folder <- if (run_example) "sam_config_example" else "sam_config"
 
@@ -33,44 +30,35 @@ config_folder <- if (run_example) "sam_config_example" else "sam_config"
 data <- readRDS("data/data.stock.rds")
 
 
-## Model setup:
-# Model configuration and starting values of the parameters
+## Model setup ----
+# Model configuration and starting values of the parameters. The
+# configuration can also be set up in the code (defcon(), then change
+# conf), but a model.cfg file is recommended
 conf <- loadConf(data, taf.data.path(config_folder, "model.cfg"), patch = TRUE)
 par <- defpar(data, conf)
 
-## Model Fit
-# Fit the model
+## Model fit ----
 fit <- sam.fit(data, conf, par)
 
-## Model check
-# Stop when the model has not converged (0 means converged); all later
-# results would be built on an invalid fit
+## Model diagnostics ----
+# The figures and tables of the diagnostics are made in
+# output_diagnostic_std.R and output_diagnostic_ext.R
+
+# Convergence: stop when the model has not converged, as all later results
+# would be built on an invalid fit
 print(fit$opt$message)
 if (fit$opt$convergence != 0) stop("SAM did not converge")
-
 saveRDS(fit, "model/assessment/fit.rds")
 
-
-# ====================================================================
-# Diagnostics
-# ====================================================================
-
-# Settings
-# Jitter: number of refits, and the SD of the random change of the starting
-# values
-jitter_runs <- 10
-jitter_sd <- 0.25
-# Retrospective analysis: number of peels, and the fleets that keep all
-# their data in every peel (e.g. a survey in the assessment year)
-retro_peels <- 5
-retro_keep_fleets <- c()
-
-# Model stability (jitter): refit the model from starting values changed
-# at random. The starting values are random: the seed makes the run
-# reproducible
-set.seed(1)
-jitter <- jit(fit, nojit = jitter_runs, sd = jitter_sd)
-saveRDS(jitter, "model/assessment/jitter.rds")
+# Model stability (jitter): refit the model from 10 random starting
+# values; the seed makes the run reproducible. The refits take time, so
+# they only run when run_jitter is TRUE
+run_jitter <- FALSE
+if (run_jitter) {
+  set.seed(1)
+  jitter <- jit(fit)
+  saveRDS(jitter, "model/assessment/jitter.rds")
+}
 
 # One-observation-ahead residuals of the observations
 res <- residuals(fit)
@@ -84,6 +72,8 @@ saveRDS(pres, "model/assessment/procres.rds")
 # earlier assessment, one to retro_peels years ago. The first year removed,
 # one row per peel and one column per fleet. For a fleet in
 # retro_keep_fleets it is the year after the data, so nothing is removed
+retro_peels <- 5
+retro_keep_fleets <- c()
 fleet_names <- attr(data, "fleetNames")
 fleet_last_year <- tapply(data$aux[, "year"], data$aux[, "fleet"], max)
 retro_years <- sapply(seq_along(fleet_names), function(f) {
