@@ -12,7 +12,7 @@
 # After:  <stock>_asd_upload.xml (output/asd)
 
 # The file is written, not uploaded. Check it, and complete the scenario
-# labels and notes, before uploading it to https://asd.ices.dk
+# labels and notes, before uploading it to the ICES ASD (asd.ices.dk)
 
 library(TAF)
 library(icesASD)
